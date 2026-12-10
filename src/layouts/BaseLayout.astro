@@ -71,7 +71,6 @@ const schemas = [buildWebSiteSchema(), ...(seo.schemas ?? [])];
                   aria-controls="jkKbDrawer"
                 >
                   <span>{item.label}</span>
-                  {item.badge && <span class="jk-nav-badge">{item.badge}</span>}
                   <span aria-hidden="true" style="font-size:0.75rem;">⊞</span>
                 </button>
               );
@@ -79,7 +78,6 @@ const schemas = [buildWebSiteSchema(), ...(seo.schemas ?? [])];
             return (
               <a href={item.href} class={`jk-nav-link ${isActive ? 'is-active' : ''}`}>
                 <span>{item.label}</span>
-                {item.badge && <span class="jk-nav-badge">{item.badge}</span>}
               </a>
             );
           })}
@@ -154,7 +152,6 @@ const schemas = [buildWebSiteSchema(), ...(seo.schemas ?? [])];
               <li>
                 <a href={item.href} class="jk-rail-link">
                   <span>{item.label}</span>
-                  {item.badge && <span class="jk-rail-count">{item.badge}</span>}
                 </a>
               </li>
             ))}

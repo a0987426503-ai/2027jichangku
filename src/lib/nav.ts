@@ -28,11 +28,11 @@ export const SITE_ORIGIN = (
  * 彻底区别于前三个站点固定的 7 个下拉悬停导航。
  */
 export const PRIMARY_NAV: PrimaryNavEntry[] = [
-  { label: '机场库', href: '/vault/', badge: '20家', kind: 'link' },
-  { label: '算价比对', href: '/ledger/', badge: '61档', kind: 'link' },
-  { label: '技术文库', href: '/kb/', badge: '250篇', kind: 'drawer' },
-  { label: '图示库', href: '/diagrams/', badge: '34图', kind: 'link' },
-  { label: '问答库', href: '/faq/', badge: '560+', kind: 'link' },
+  { label: '机场库', href: '/vault/', kind: 'link' },
+  { label: '算价比对', href: '/ledger/', kind: 'link' },
+  { label: '技术文库', href: '/kb/', kind: 'drawer' },
+  { label: '图示库', href: '/diagrams/', kind: 'link' },
+  { label: '问答库', href: '/faq/', kind: 'link' },
 ];
 
 export const ARCHIVE_QUICK_ANCHORS = [
