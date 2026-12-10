@@ -62,7 +62,7 @@ const seo = {
       <strong style="font-size:0.84rem;color:var(--jk-ink);display:block;margin-bottom:6px;">核定参考套餐摘要：</strong>
       <ul style="margin:0;padding-left:18px;font-size:0.82rem;color:var(--jk-ink-body);">
         {plans.map((pl) => (
-          <li>{pl.name} — ¥{pl.price}（{pl.dataGb}GB / {pl.dataPeriod === 'annual_total' ? '整年总量' : pl.dataPeriod === 'lifetime_quota' ? '不限时' : '按月重置'}）</li>
+          <li>{pl.name} — ¥{pl.price}{pl.period === 'year' ? '/年' : pl.period === 'month' ? '/月' : ''}（{pl.dataGb === 1024 && pl.dataPeriod === 'annual_total' ? '1TB/年' : pl.dataPeriod === 'annual_total' ? `${pl.dataGb}GB/年` : pl.period === 'one_time' ? `${pl.dataGb}GB` : `${pl.dataGb}GB/月`} / {pl.dataPeriod === 'annual_total' ? '整年总量' : pl.dataPeriod === 'lifetime_quota' ? '不限时' : pl.period === 'year' ? '年付按月重置' : '按月重置'}）</li>
         ))}
       </ul>
     </div>

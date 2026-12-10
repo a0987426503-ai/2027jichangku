@@ -290,7 +290,7 @@
     const html = `
       <div class="jk-panel jk-panel-pad">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-          <h1 style="margin:0;font-size:1.35rem;">核心 20 家锁定序列与优惠码核验台账</h1>
+          <h1 style="margin:0;font-size:1.35rem;">核心 20 家锁定序列与优惠码核验台账（#1 环球梯唯一主推 · #7 闪跃普通展示）</h1>
           <a href="/" class="jk-btn">← 返回首页</a>
         </div>
         <div class="jk-scroll-box">
@@ -323,7 +323,7 @@
     const html = `
       <div class="jk-panel jk-panel-pad">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-          <h1 style="margin:0;font-size:1.35rem;">全部 61 款核定套餐与保守单 GB 精算表</h1>
+          <h1 style="margin:0;font-size:1.35rem;">全部 ${PV_DATA.plans.length} 款核定套餐与保守单 GB 精算表</h1>
           <a href="/" class="jk-btn">← 返回首页</a>
         </div>
         <div class="jk-scroll-box">
@@ -335,12 +335,14 @@
                   const b = provById[pl.brandId];
                   const tot = pl.period === 'year' ? (pl.dataPeriod === 'annual_total' ? pl.dataGb : pl.dataGb * 12) : pl.dataGb;
                   const unit = (pl.price / tot).toFixed(3);
+                  const pUnit = pl.period === 'year' ? '/年' : pl.period === 'month' ? '/月' : '';
+                  const qTxt = pl.dataGb === 1024 && pl.dataPeriod === 'annual_total' ? '1TB/年' : pl.dataPeriod === 'annual_total' ? `${pl.dataGb}GB/年` : pl.period === 'one_time' ? `${pl.dataGb}GB` : `${pl.dataGb}GB/月`;
                   return `<tr>
                     <td class="jk-mono"><a href="/vault/${esc(pl.brandId)}/">#${b?.rankReference} ${esc(b?.name)}</a></td>
                     <td><strong>${esc(pl.name)}</strong></td>
                     <td class="jk-mono">${esc(pl.period)}</td>
-                    <td class="jk-mono">¥${pl.price}</td>
-                    <td class="jk-mono">${pl.dataGb}GB</td>
+                    <td class="jk-mono">¥${pl.price}${pUnit}</td>
+                    <td class="jk-mono">${qTxt}</td>
                     <td class="jk-mono">${esc(pl.dataPeriod)}</td>
                     <td class="jk-mono"><strong>¥${unit}/GB</strong></td>
                   </tr>`;

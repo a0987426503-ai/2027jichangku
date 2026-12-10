@@ -29,9 +29,13 @@ const enrichedPlans = plans.map((pl) => {
   };
 });
 
+const mrCount = plans.filter((p) => p.dataPeriod === 'monthly_reset').length;
+const atCount = plans.filter((p) => p.dataPeriod === 'annual_total').length;
+const ltCount = plans.filter((p) => p.dataPeriod === 'lifetime_quota').length;
+
 const seo = {
-  title: '算价比对台账 — 61 款套餐单 GB 计算器与 20 家优惠码三态核验',
-  description: '覆盖 2027机场库 61 款官方核定套餐的交互算价器（支持 1×/2×/3× 倍率与按月需要 GB 反向过滤），以及 20 家优惠码实时核验状态表。',
+  title: `算价比对台账 — ${plans.length} 款套餐单 GB 计算器与 20 家优惠码三态核验`,
+  description: `覆盖 2027机场库 ${plans.length} 款官方核定套餐的交互算价器（支持 1×/2×/3× 倍率与按月需要 GB 反向过滤），以及 20 家优惠码实时核验状态表。`,
   path: '/ledger/',
   schemas: [
     buildBreadcrumbSchema([
@@ -46,7 +50,7 @@ const seo = {
   <div class="jk-sec-head">
     <h1 class="jk-sec-title">
       <span class="jk-sec-code">LEDGER</span>
-      61 款套餐算价终端与 20 家优惠码核验台账
+      {plans.length} 款套餐算价终端与 20 家优惠码核验台账
     </h1>
     <span class="jk-sec-sub">显式隔离 monthly_reset、annual_total 与 lifetime_quota 三类计费口径</span>
   </div>
@@ -60,16 +64,16 @@ const seo = {
       <div>
         <label for="jkCalcPeriod" style="display:block;font-size:0.8rem;font-weight:700;margin-bottom:4px;">计费周期过滤</label>
         <select id="jkCalcPeriod" class="jk-input">
-          <option value="all">全部 61 款套餐</option>
-          <option value="monthly_reset">按月重置（月付 + 常规年付 53 款）</option>
-          <option value="annual_total">整年总量（注意月均陷阱 2 款）</option>
-          <option value="lifetime_quota">一次性不限时流量包（6 款）</option>
+          <option value="all">全部 {plans.length} 款套餐</option>
+          <option value="monthly_reset">按月重置（月付 + 常规年付 {mrCount} 款）</option>
+          <option value="annual_total">整年总量（注意月均陷阱 {atCount} 款）</option>
+          <option value="lifetime_quota">一次性不限时流量包（{ltCount} 款）</option>
         </select>
       </div>
       <div>
         <label for="jkCalcMult" style="display:block;font-size:0.8rem;font-weight:700;margin-bottom:4px;">预估节点平均倍率</label>
         <select id="jkCalcMult" class="jk-input">
-          <option value="1">1×（无倍率消耗 / 闪跃全 1×）</option>
+          <option value="1">1×（无倍率标准消耗）</option>
           <option value="1.5">1.5×（混合中倍率）</option>
           <option value="2">2×（双倍扣减折算）</option>
           <option value="3">3×（高倍率专线折算）</option>
@@ -108,8 +112,8 @@ const seo = {
             <tr>
               <td class="jk-mono"><a href={`/vault/${pl.brandId}/`}>#{pl.rank} {pl.brandName}</a></td>
               <td>{pl.name}</td>
-              <td class="jk-mono">¥{pl.price}</td>
-              <td class="jk-mono">{pl.dataGb}GB</td>
+              <td class="jk-mono">¥{pl.price}{pl.period === 'year' ? '/年' : pl.period === 'month' ? '/月' : ''}</td>
+              <td class="jk-mono">{pl.dataGb === 1024 && pl.dataPeriod === 'annual_total' ? '1TB/年' : pl.dataPeriod === 'annual_total' ? `${pl.dataGb}GB/年` : pl.period === 'one_time' ? `${pl.dataGb}GB` : `${pl.dataGb}GB/月`}</td>
               <td>{pl.dataPeriod}</td>
               <td class="jk-mono">{pl.m1.totalPeriodGb}GB</td>
               <td class="jk-mono"><strong>¥{pl.m1.unitPricePerGb}</strong></td>
@@ -209,12 +213,21 @@ const seo = {
         const fits = r.effMonthly >= needGb
           ? '<span style="color:var(--jk-verdigris-deep);font-weight:700;">✓ 满足</span>'
           : '<span style="color:var(--jk-ink-muted);">低于需求</span>';
+        const pTag = r.period === 'year' ? '/年' : r.period === 'month' ? '/月' : '';
+        const qTag =
+          r.dataGb === 1024 && r.dataPeriod === 'annual_total'
+            ? '1TB/年 (1024GB)'
+            : r.dataPeriod === 'annual_total'
+              ? `${r.dataGb}GB/年`
+              : r.period === 'one_time'
+                ? `${r.dataGb}GB`
+                : `${r.dataGb}GB/月`;
         return `
           <tr>
             <td class="jk-mono"><a href="/vault/${r.brandId}/">#${r.rank} ${r.brandName}</a></td>
             <td>${r.name}</td>
-            <td class="jk-mono">¥${r.price}</td>
-            <td class="jk-mono">${r.dataGb}GB</td>
+            <td class="jk-mono">¥${r.price}${pTag}</td>
+            <td class="jk-mono">${qTag}</td>
             <td>${badge}</td>
             <td class="jk-mono">${r.effTotal.toFixed(1)}GB (${r.effMonthly.toFixed(1)}GB/月)</td>
             <td class="jk-mono"><strong>¥${r.unit.toFixed(3)}/GB</strong></td>

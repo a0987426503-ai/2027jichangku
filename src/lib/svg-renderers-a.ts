@@ -3,24 +3,24 @@
 export function renderSvgPartA(id: string): string | null {
   switch (id) {
     case 'JK-SVG-01':
-      return `<svg viewBox="0 0 760 220" role="img" aria-label="61款核心套餐周期分布结构图">
+      return `<svg viewBox="0 0 760 220" role="img" aria-label="63款核心套餐周期分布结构图">
   <rect width="760" height="220" fill="#F8FAFC"/>
-  <text x="24" y="30" font-size="14" font-weight="800" fill="#0F172A">核心 61 款套餐计费周期比例与月重置口径结构</text>
-  <rect x="24" y="54" width="618" height="44" rx="4" fill="#0F766E"/>
-  <text x="333" y="81" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">monthly_reset（按月重置：53 款 · 86.9%）</text>
-  <rect x="646" y="54" width="24" height="44" rx="3" fill="#B45309"/>
+  <text x="24" y="30" font-size="14" font-weight="800" fill="#0F172A">核心 63 款套餐计费周期比例与月重置口径结构</text>
+  <rect x="24" y="54" width="610" height="44" rx="4" fill="#0F766E"/>
+  <text x="329" y="81" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">monthly_reset（按月重置：54 款 · 85.7%）</text>
+  <rect x="638" y="54" width="32" height="44" rx="3" fill="#B45309"/>
   <rect x="674" y="54" width="62" height="44" rx="4" fill="#1D4ED8"/>
   <text x="705" y="81" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">6款</text>
   <!-- Callout lines -->
-  <line x1="658" y1="98" x2="658" y2="132" stroke="#B45309" stroke-width="2"/>
-  <rect x="440" y="132" width="296" height="66" rx="4" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5"/>
-  <text x="452" y="154" font-size="12" font-weight="700" fill="#92400E">annual_total 整年总量：仅 2 款（3.3%）</text>
-  <text x="452" y="174" font-size="11" fill="#78350F">灵动云 ¥99/70GB年 · 暮光加速 ¥109/70GB年</text>
-  <text x="452" y="190" font-size="11" fill="#78350F">全年共享 70GB（折合约 5.83GB/月）</text>
+  <line x1="654" y1="98" x2="654" y2="132" stroke="#B45309" stroke-width="2"/>
+  <rect x="430" y="132" width="306" height="66" rx="4" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="442" y="154" font-size="12" font-weight="700" fill="#92400E">annual_total 整年总量：3 款（4.8%）</text>
+  <text x="442" y="174" font-size="11" fill="#78350F">灵动云 ¥99/70GB · 暮光 ¥109/70GB · 跃迁 ¥134/1TB</text>
+  <text x="442" y="190" font-size="11" fill="#78350F">按整年一次性总量口径核算月均配额</text>
   <rect x="24" y="122" width="195" height="76" rx="4" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.2"/>
   <text x="36" y="144" font-size="12" font-weight="700" fill="#115E59">月付主力 + 月重置年付</text>
-  <text x="36" y="164" font-size="11" fill="#334155">含环球梯 ¥96/60GB月等 13 款年包</text>
-  <text x="36" y="182" font-size="11" fill="#334155">以及闪跃 4 档全 1× 倍率官方套餐</text>
+  <text x="36" y="164" font-size="11" fill="#334155">含环球梯 ¥96/60GB月等 16 款年包</text>
+  <text x="36" y="182" font-size="11" fill="#334155">及各品牌标准化月付档</text>
   <rect x="232" y="122" width="195" height="76" rx="4" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.2"/>
   <text x="244" y="144" font-size="12" font-weight="700" fill="#1E3A8A">lifetime_quota 不限时：6 款</text>
   <text x="244" y="164" font-size="11" fill="#334155">隐形人 / 飞V / 灵动云 / 梯子云</text>
@@ -71,7 +71,7 @@ export function renderSvgPartA(id: string): string | null {
   <text x="560" y="102" font-size="12" font-weight="800" fill="#B45309">2× 倍率：消耗 200GB</text>
   <text x="560" y="119" font-size="11" fill="#64748B">单 GB 有效成本翻倍</text>
   <text x="560" y="146" font-size="12" font-weight="800" fill="#0F766E">1× 全节点：严格 100GB</text>
-  <text x="560" y="163" font-size="11" fill="#64748B">闪跃官网 4 档标明全 1× 倍率</text>
+  <text x="560" y="163" font-size="11" fill="#64748B">全节点 1× 按实际传输扣减</text>
 </svg>`;
 
     case 'JK-SVG-04':

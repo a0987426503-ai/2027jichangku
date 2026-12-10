@@ -203,8 +203,8 @@
     "rankReference": 7,
     "name": "闪跃",
     "launchedYear": 2027,
-    "minMonthlyPrice": 24,
-    "plansSummary": "闪动月付24元150GB；飞跃月付44元300GB；年付版96元/年（60GB/月）；年付高配180元/年（120GB/月）",
+    "minMonthlyPrice": 8,
+    "plansSummary": "微光 Mini ¥8/月(5GB/月)；闪动 Flicker ¥24/月(150GB/月)；飞跃 Leap ¥44/月(300GB/月)；瞬移 Teleport ¥84/月(600GB/月)；跃迁 Warp ¥134/年(1TB/年)；闪跃年付版 ¥96/年(60GB/月)",
     "lineTypeRaw": "IPLC",
     "lineCategory": "dedicated",
     "protocolsRaw": "主流兼容协议（官网实时同步）",
@@ -214,8 +214,8 @@
     "deviceLimitType": "以官网实时并发规则为准",
     "clientSupport": "全平台主流客户端兼容",
     "refundPolicy": "以官网售后与保障条例为准",
-    "dataUpdatedAt": "2027-01-01",
-    "officialProfileSummary": "2027 年新锐全 IPLC 专线服务，官方套餐资料标注全节点 1 倍倍率与晚高峰不限速；月付闪动 (Flicker) 与飞跃 (Leap) 标注提供原生 IP 解锁主流流媒体及 ChatGPT、TikTok。",
+    "dataUpdatedAt": "2026-12-11",
+    "officialProfileSummary": "2027 年核心收录品牌（英文名 Shanyue，排名第 7 位），提供 IPLC 专线架构与主流兼容协议，公开 6 档标准周期套餐（月付 5GB/150GB/300GB/600GB 与年付 1TB/年及 60GB/月），适配全平台主流代理客户端。",
     "affiliateUrl": "https://pps123.flashleapaff.com/#/?code=bXTk7wDp",
     "affiliateCode": "bXTk7wDp",
     "discountCode": "shanyue",
@@ -228,7 +228,8 @@
     "discountSource": "2027机场库核心数据变更核定（2026-12-10）",
     "discountVerifiedAt": "2026-12-10",
     "discountVerificationStatus": "snapshot_recorded",
-    "discountStatusLabel": "已收录优惠码 · 结算页确认实时有效性"
+    "discountStatusLabel": "已收录优惠码 · 结算页确认实时有效性",
+    "englishName": "Shanyue"
   },
   {
     "id": "jilian",

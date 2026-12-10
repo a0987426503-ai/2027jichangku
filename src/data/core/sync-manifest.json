@@ -2,12 +2,12 @@
   "schemaVersion": "1.0.0",
   "project": "2027机场库 (2027jichangku.homes)",
   "importMode": "read_only_core_20_snapshot",
-  "lockedAt": "2026-12-10T21:16:00.000Z",
+  "lockedAt": "2026-12-11T04:00:00.000Z",
   "upstreamOrigin": "D:\\公司赞助\\jichangtu2027.top\\src\\data\\core",
   "officialProvidersCount": 20,
-  "plansCount": 61,
+  "plansCount": 63,
   "flagshipRank1Id": "huanqiuti",
-  "shanyuePlansCount": 4,
+  "shanyuePlansCount": 6,
   "shanyueLockedAffUrl": "https://pps123.flashleapaff.com/#/?code=bXTk7wDp",
   "guangsuyunCouponLock": {
     "code": "AMM",
@@ -18,13 +18,13 @@
   "checksums": {
     "providers.json": {
       "file": "src/data/core/providers.json",
-      "sha256": "35367b560471f5e4e500e6ba906b80ce190346cf18d13249c61124a31588a5bd",
-      "bytes": 31667
+      "sha256": "95d95c93343b6ad088e6a7b70e45e990634fd31bf1c025a84faa25d29ca1bd94",
+      "bytes": 31822
     },
     "plans.json": {
       "file": "src/data/core/plans.json",
-      "sha256": "cf72bdaee894476cb9eca2879a3502976185156f4e5243441ededd051a42c56c",
-      "bytes": 21450
+      "sha256": "5fc5ad0fb692793fafc1bac771fa3ebec60600d1024375fa0f8ec8f86abbdcc7",
+      "bytes": 22171
     },
     "aff-links.json": {
       "file": "src/data/core/aff-links.json",

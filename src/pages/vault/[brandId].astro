@@ -45,13 +45,13 @@ const seo = {
           <span class="jk-mono" style="font-size:0.78rem;color:var(--jk-ink-muted);">成立于 {provider.launchedYear}</span>
         </div>
         <h1 style="margin:0 0 8px;font-size:1.6rem;color:var(--jk-ink);">
-          {provider.name}（{provider.id}）公开规格档案
+          {provider.name}（{provider.englishName ? `${provider.englishName} · ` : ''}{provider.id}）公开规格档案
         </h1>
         <p style="margin:0;color:var(--jk-ink-body);max-width:74ch;">{provider.officialProfileSummary}</p>
       </div>
       <div style="display:flex;flex-direction:column;gap:8px;min-width:190px;">
         <a href={`/go/${provider.id}/`} class="jk-btn jk-btn-primary" rel="nofollow">前往官网跳转网关 →</a>
-        <a href="/ledger/" class="jk-btn">在 61 档账本中横评</a>
+        <a href="/ledger/" class="jk-btn">在全站套餐账本中横评</a>
       </div>
     </div>
 
@@ -92,8 +92,8 @@ const seo = {
                   {pl.note && <div style="font-size:0.76rem;color:var(--jk-ink-muted);">{pl.note}</div>}
                 </td>
                 <td class="jk-mono">{pl.period === 'month' ? '月付' : pl.period === 'year' ? '年付' : '一次性'}</td>
-                <td class="jk-mono"><strong>¥{pl.price}</strong></td>
-                <td class="jk-mono">{pl.dataGb} GB</td>
+                <td class="jk-mono"><strong>¥{pl.price}{pl.period === 'year' ? '/年' : pl.period === 'month' ? '/月' : ''}</strong></td>
+                <td class="jk-mono">{pl.dataGb === 1024 && pl.dataPeriod === 'annual_total' ? '1TB/年 (1024 GB)' : pl.dataPeriod === 'annual_total' ? `${pl.dataGb} GB/年` : pl.period === 'one_time' ? `${pl.dataGb} GB` : `${pl.dataGb} GB/月`}</td>
                 <td>
                   {pl.dataPeriod === 'annual_total' ? (
                     <span class="jk-pill jk-pill-copper">整年总量（约 {m1.monthlyEffectiveGb}GB/月）</span>

@@ -28,14 +28,14 @@
   {
     "id": "ART-003",
     "slug": "shanyue-four-official-plans-1x-iplc",
-    "title": "闪跃（shanyue）官网四档实录解析：闪动150GB、飞跃300GB与双年付x1倍率边界",
+    "title": "闪跃（Shanyue / #7）全六档套餐口径解析：微光Mini、闪动、飞跃、瞬移及双年付周期边界",
     "domainCode": "D1",
     "domainName": "核心机场档案与成本精算",
     "hubPath": "/kb/pricing-vault/",
     "priority": "P0",
     "articleType": "规格解析",
-    "primaryKeyword": "闪跃四档官方套餐",
-    "searchIntent": "核对闪跃最新4款官方截图套餐周期、流量与IPLC 1x口径",
+    "primaryKeyword": "闪跃六档官方套餐",
+    "searchIntent": "核对闪跃最新6款官方套餐周期、流量、月付与年付核算边界",
     "diagramId": "JK-SVG-03"
   },
   {
@@ -67,7 +67,7 @@
   {
     "id": "ART-006",
     "slug": "core-61-plans-billing-period-distribution",
-    "title": "2027核心库61款套餐周期分布图鉴：monthly_reset、annual_total与lifetime_quota占比",
+    "title": "2027核心库63款套餐周期分布图鉴：monthly_reset、annual_total与lifetime_quota占比",
     "domainCode": "D1",
     "domainName": "核心机场档案与成本精算",
     "hubPath": "/kb/pricing-vault/",

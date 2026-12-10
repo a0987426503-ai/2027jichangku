@@ -24,7 +24,6 @@ const faqs = getAllFaqs();
 
 const flagship = providers[0]!;
 const flagshipPlans = getPlansForBrand('huanqiuti');
-const shanyuePlans = getPlansForBrand('shanyue');
 const guangsuyunCoupon = coupons.find((c) => c.brandId === 'guangsuyun')!;
 const annualTotalPlans = plans.filter((p) => p.dataPeriod === 'annual_total');
 
@@ -33,7 +32,7 @@ const featuredDiagrams = ['JK-SVG-02', 'JK-SVG-05', 'JK-SVG-15', 'JK-SVG-25'];
 const seo = {
   title: '2027机场库 — 20家核心机场规格档案与全栈代理工程资料库',
   description:
-    '2027机场库 (2027jichangku.homes) 收录经 SHA-256 锁定的20家核心机场品牌、61款核定套餐与优惠码台账，并覆盖 Linux、OpenWrt、现代协议与 AI 开发代理工程手册。',
+    '2027机场库 (2027jichangku.homes) 收录经 SHA-256 锁定的20家核心机场品牌、63款核定套餐与优惠码台账，并覆盖 Linux、OpenWrt、现代协议与 AI 开发代理工程手册。',
   path: '/',
   schemas: [
     buildBreadcrumbSchema([{ name: '首页档案台', path: '/' }]),
@@ -52,7 +51,7 @@ const seo = {
       </div>
       <h1 class="jk-h1">2027机场库：可核验的 20 家核心机场档案与全栈代理工程终端</h1>
       <p class="jk-lead">
-        拒绝空洞榜单与虚构测速数值。本站通过 SHA-256 数据锁固定 20 家核心品牌与 61 款套餐周期口径，提供即时单 GB 倍率算价、优惠码三态核验台账，以及深度覆盖 Linux、OpenWrt、现代传输协议与 AI 开发代理链的工程手册。
+        拒绝空洞榜单与虚构测速数值。本站通过 SHA-256 数据锁固定 20 家核心品牌与 {plans.length} 款套餐周期口径，提供即时单 GB 倍率算价、优惠码三态核验台账，以及深度覆盖 Linux、OpenWrt、现代传输协议与 AI 开发代理链的工程手册。
       </p>
       <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
         <a href="/vault/" class="jk-btn jk-btn-primary">打开 20 家机场档案库</a>
@@ -68,7 +67,7 @@ const seo = {
       </div>
     </div>
 
-    <aside class="jk-flagship-box" aria-label="一号基准档案与四档实录">
+    <aside class="jk-flagship-box" aria-label="一号基准档案实录">
       <div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
           <span class="jk-sec-code">#01 基准锚点</span>
@@ -85,20 +84,18 @@ const seo = {
             const m = computePlanMetrics(pl, 1);
             return (
               <span class="jk-manifest-item">
-                {pl.name}: <b>¥{pl.price}</b> (¥{m.unitPricePerGb}/GB)
+                {pl.name}: <b>¥{pl.price}/{pl.period === 'year' ? '年' : '月'}</b> (¥{m.unitPricePerGb}/GB)
               </span>
             );
           })}
         </div>
       </div>
 
-      <div style="border-top:1px dashed var(--jk-border-strong);padding-top:10px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-          <strong style="font-size:0.84rem;color:var(--jk-ink);">#7 闪跃 (shanyue) · 官方截图 4 档 1× IPLC</strong>
-          <a href="/vault/shanyue/" style="font-size:0.78rem;font-weight:700;">详情 →</a>
-        </div>
-        <div class="jk-mono" style="font-size:0.75rem;color:var(--jk-ink-muted);">
-          {shanyuePlans.map((s) => `${s.name} ¥${s.price}`).join(' · ')}
+      <div style="border-top:1px dashed var(--jk-border-strong);padding-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+        <span class="jk-mono" style="font-size:0.75rem;color:var(--jk-ink-muted);">唯一第一顺位基准 · 优惠码：{flagship.discountCode || 'HQ66'}</span>
+        <div style="display:flex;gap:8px;">
+          <a href="/vault/huanqiuti/" style="font-size:0.78rem;font-weight:700;">完整规格档案 →</a>
+          <a href="/go/huanqiuti/" rel="nofollow" style="font-size:0.78rem;font-weight:700;">官网授权通道 →</a>
         </div>
       </div>
     </aside>
@@ -185,12 +182,12 @@ const seo = {
               const m = computePlanMetrics(ap, 1);
               return (
                 <li>
-                  <strong>{b?.name}</strong> {ap.name}（¥{ap.price}）：全年总量 70GB，均摊 <strong>{m.monthlyEffectiveGb} GB/月</strong>
+                  <strong>{b?.name}</strong> {ap.name}（¥{ap.price}/年）：全年总量 {ap.dataGb === 1024 ? '1TB (1024GB)' : `${ap.dataGb}GB`}，均摊 <strong>{m.monthlyEffectiveGb} GB/月</strong>
                 </li>
               );
             })}
           </ul>
-          <a href="/ledger/" style="font-size:0.82rem;font-weight:700;">进入 61 档完整算价账本 →</a>
+          <a href="/ledger/" style="font-size:0.82rem;font-weight:700;">进入 {plans.length} 档完整算价账本 →</a>
         </div>
       </aside>
     </div>

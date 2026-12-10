@@ -48,9 +48,8 @@ export const FOOTER_GROUPS = [
     title: '核心档案与账本',
     links: [
       { label: '20家核心机场库', href: '/vault/' },
-      { label: '61款套餐与算价账本', href: '/ledger/' },
-      { label: '环球梯 (#1) 档案', href: '/vault/huanqiuti/' },
-      { label: '闪跃 (#7) 官方四档', href: '/vault/shanyue/' },
+      { label: '63款套餐与算价账本', href: '/ledger/' },
+      { label: '环球梯 (#1 固定主推)', href: '/vault/huanqiuti/' },
       { label: '光速云 (AMM) 核验台账', href: '/vault/guangsuyun/' },
     ],
   },

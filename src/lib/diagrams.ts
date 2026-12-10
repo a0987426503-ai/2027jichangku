@@ -2,7 +2,7 @@ import type { DiagramMeta } from '@/types/core';
 
 export const DIAGRAMS: DiagramMeta[] = [
   // D1 (4)
-  { id: 'JK-SVG-01', domainCode: 'D1', title: '61 款核心套餐周期分布与月重置结构图', subtitle: '区分 monthly_reset (53)、annual_total (2) 与 lifetime_quota (6)', mechanismNote: '核对计费周期结构再换算单 GB 边际价格。', relatedHub: '/kb/pricing-vault/', relatedArticleSlug: 'core-20-archive-methodology-2027' },
+  { id: 'JK-SVG-01', domainCode: 'D1', title: '63 款核心套餐周期分布与月重置结构图', subtitle: '区分 monthly_reset (54)、annual_total (3) 与 lifetime_quota (6)', mechanismNote: '核对计费周期结构再换算单 GB 边际价格。', relatedHub: '/kb/pricing-vault/', relatedArticleSlug: 'core-20-archive-methodology-2027' },
   { id: 'JK-SVG-02', domainCode: 'D1', title: '每月重置 vs 整年一次性总量累积曲线对照', subtitle: '直观识别灵动云 99元/70GB 年与暮光加速 109元/70GB 年配额陷阱', mechanismNote: 'annual_total 全年共享 70GB，均摊仅约 5.83GB/月。', relatedHub: '/kb/pricing-vault/', relatedArticleSlug: 'annual-total-quota-trap-70gb-audit' },
   { id: 'JK-SVG-03', domainCode: 'D1', title: '节点倍率（1× / 2× / 3×）账面消耗斜率图', subtitle: '以闪跃 150GB 1× 全倍率对比动态倍率套餐在月末余量表现', mechanismNote: '2× 倍率节点下载 50GB 文件实际扣减 100GB 配额。', relatedHub: '/kb/pricing-vault/', relatedArticleSlug: 'multiplier-slope-and-billing-formula' },
   { id: 'JK-SVG-04', domainCode: 'D1', title: '主备双活预算矩阵：主力月付 + 不限时备线流向图', subtitle: '通过月付控制沉没成本，不限时流量包兜底敏感期切换', mechanismNote: '在单月投入可控下保障主线波动时零中断接管。', relatedHub: '/kb/pricing-vault/', relatedArticleSlug: 'dual-provider-cashflow-backup-model' },

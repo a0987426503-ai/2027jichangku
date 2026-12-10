@@ -22,6 +22,7 @@ const ProviderSchema = z.object({
   slug: z.string().min(2),
   rankReference: z.number().int().min(1).max(20),
   name: z.string().min(1),
+  englishName: z.string().min(1).optional(),
   launchedYear: z.number().int().min(2020).max(2028),
   minMonthlyPrice: z.number().positive(),
   plansSummary: z.string().min(1),
@@ -87,7 +88,7 @@ const CouponSchema = z.object({
 });
 
 const parsedProviders = z.array(ProviderSchema).length(20).parse(providersRaw) as ProviderRecord[];
-const parsedPlans = z.array(PlanSchema).length(61).parse(plansRaw) as PlanRecord[];
+const parsedPlans = z.array(PlanSchema).length(63).parse(plansRaw) as PlanRecord[];
 const parsedCoupons = z.array(CouponSchema).length(20).parse(couponsRaw) as CouponRecord[];
 
 // Enforce fixed 1-20 identity lock
@@ -107,16 +108,17 @@ for (const pl of parsedPlans) {
 const shanyue = parsedProviders.find((p) => p.id === 'shanyue');
 if (
   !shanyue ||
+  shanyue.englishName !== 'Shanyue' ||
   shanyue.rankReference !== LOCKED_SHANYUE_RANK ||
   shanyue.discountCode !== LOCKED_SHANYUE_COUPON ||
   shanyue.affiliateUrl !== LOCKED_SHANYUE_AFF
 ) {
-  throw new Error('Shanyue rank #7 / coupon / AFF lock check failed');
+  throw new Error('Shanyue rank #7 / English name / coupon / AFF lock check failed');
 }
 
 const shanyuePlans = parsedPlans.filter((p) => p.brandId === 'shanyue');
-if (shanyuePlans.length !== 4) {
-  throw new Error(`Expected 4 Shanyue official plans, got ${shanyuePlans.length}`);
+if (shanyuePlans.length !== 6) {
+  throw new Error(`Expected 6 Shanyue official plans, got ${shanyuePlans.length}`);
 }
 
 const guangsuyun = parsedProviders.find((p) => p.id === 'guangsuyun');

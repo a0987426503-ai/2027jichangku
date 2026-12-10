@@ -97,12 +97,12 @@ async function main() {
   <div style="max-width:1360px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
     <div>
       <strong style="color:#5EEAD4;font-family:var(--jk-font-mono);">[离线单文件完整预览]</strong>
-      <span>2027机场库 · 已内嵌 20 家(#1环球梯 / #7闪跃)、61套餐、250篇完整正文、570条FAQ与34张SVG（站内所有文章/FAQ/导航均可直接点击打开）</span>
+      <span>2027机场库 · 已内嵌 20 家(#1环球梯唯一主推 / #7闪跃)、63套餐、250篇完整正文、570条FAQ与34张SVG（站内所有文章/FAQ/导航均可直接点击打开）</span>
     </div>
     <div id="jkPvTabs" style="display:flex;flex-wrap:wrap;gap:6px;">
       <button type="button" class="jk-chip is-active" data-pv="home">首页工作台</button>
       <button type="button" class="jk-chip" data-pv="coupons">20家与优惠码</button>
-      <button type="button" class="jk-chip" data-pv="plans">61款套餐算价</button>
+      <button type="button" class="jk-chip" data-pv="plans">63款套餐算价</button>
       <button type="button" class="jk-chip" data-pv="articles">250篇文章全库</button>
       <button type="button" class="jk-chip" data-pv="diagrams">34张原创SVG</button>
       <button type="button" class="jk-chip" data-pv="faqs">570条FAQ交互</button>

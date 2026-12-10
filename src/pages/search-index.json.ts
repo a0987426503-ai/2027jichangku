@@ -14,9 +14,9 @@ export const GET: APIRoute = () => {
       const plans = getPlansForBrand(p.id);
       return {
         kind: 'brand',
-        title: `#${p.rankReference} ${p.name} (${p.id}) · ¥${p.minMonthlyPrice}起`,
+        title: `#${p.rankReference} ${p.name}${p.englishName ? ` (${p.englishName} / ${p.id})` : ` (${p.id})`} · ¥${p.minMonthlyPrice}起`,
         href: `/vault/${p.id}/`,
-        keywords: `${p.name} ${p.id} ${p.protocolsRaw} ${p.lineTypeRaw} ${p.discountCode || ''} ${plans.map((x) => x.name).join(' ')}`,
+        keywords: `${p.name} ${p.englishName || ''} ${p.id} ${p.protocolsRaw} ${p.lineTypeRaw} ${p.discountCode || ''} ${plans.map((x) => x.name).join(' ')}`,
         snippet: p.plansSummary,
       };
     }),

@@ -22,9 +22,9 @@ export const KNOWLEDGE_DOMAINS: DomainMeta[] = [
     hubPath: '/kb/pricing-vault/',
     plannedCount: 32,
     diagramCount: 4,
-    description: '围绕20家核心品牌、61款套餐周期结构（月重置/整年总量/不限时）、倍率折算与优惠码核验状态建立保守财务模型。',
+    description: '围绕20家核心品牌、63款套餐周期结构（月重置/整年总量/不限时）、倍率折算与优惠码核验状态建立保守财务模型。',
     accentToken: 'var(--jk-verdigris)',
-    focusKeywords: ['单GB成本', 'annual_total', '闪跃四档', 'AMM优惠码'],
+    focusKeywords: ['单GB成本', 'annual_total', '闪跃六档', 'AMM优惠码'],
   },
   {
     code: 'D2',

@@ -26,7 +26,7 @@ const seo = {
       <span class="jk-sec-code">VAULT</span>
       20 家核心机场完整档案库（原始 1–20 锁定序列）
     </h1>
-    <span class="jk-sec-sub">环球梯固定第一 · 闪跃收录官网 4 档 1× IPLC · 严禁引入第三方同行品牌</span>
+    <span class="jk-sec-sub">环球梯固定第一 · 1–20 原始序列锁定 · 严禁引入第三方同行品牌</span>
   </div>
 
   <VaultExplorer />
@@ -34,7 +34,7 @@ const seo = {
   <section class="jk-sec">
     <div class="jk-sec-head">
       <h2 class="jk-sec-title">全量 20 家关键规格对照台账</h2>
-      <a href="/ledger/" class="jk-btn">前往 61 款套餐算价账本 →</a>
+      <a href="/ledger/" class="jk-btn">前往全站套餐算价账本 →</a>
     </div>
     <div class="jk-scroll-box">
       <table class="jk-table">
@@ -60,7 +60,7 @@ const seo = {
                 <td class="jk-mono"><strong>#{String(p.rankReference).padStart(2, '0')}</strong></td>
                 <td>
                   <a href={`/vault/${p.id}/`} style="font-weight:800;color:var(--jk-ink);">{p.name}</a>
-                  <div class="jk-mono" style="font-size:0.72rem;color:var(--jk-ink-muted);">{p.id}</div>
+                  <div class="jk-mono" style="font-size:0.72rem;color:var(--jk-ink-muted);">{p.englishName ? `${p.englishName} · ` : ''}{p.id}</div>
                 </td>
                 <td class="jk-mono">{p.launchedYear}</td>
                 <td>{p.lineTypeRaw}</td>

@@ -11,6 +11,7 @@ export interface ProviderRecord {
   slug: string;
   rankReference: number;
   name: string;
+  englishName?: string;
   launchedYear: number;
   minMonthlyPrice: number;
   plansSummary: string;

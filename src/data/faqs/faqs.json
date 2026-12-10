@@ -12,10 +12,10 @@
     "id": "FAQ-002",
     "category": "核心机场档案与成本精算",
     "domainCode": "D1",
-    "question": "闪跃（#7）官方 4 款套餐的流量倍率与重算口径是什么？",
-    "answer": "闪跃收录于官网截图的 4 档（¥96 年付 60GB/月、¥180 年付 120GB/月、闪动 ¥24/150GB、飞跃 ¥44/300GB）全部属于 monthly_reset 按月重置口径，且采用全 IPLC 1× 倍率。",
+    "question": "闪跃（Shanyue / #7）官方 6 款套餐的月付与年付核算边界是什么？",
+    "answer": "闪跃包含 4 档按月重置月付（微光 Mini ¥8/5GB、闪动 ¥24/150GB、飞跃 ¥44/300GB、瞬移 ¥84/600GB）与 2 档年付：闪跃年付版 ¥96/年按 60GB/月重置（720GB/年），跃迁 Warp ¥134/年按 1TB/年整年总量（1024GB/年，折合约 85.3GB/月）核算。",
     "relatedHref": "/articles/shanyue-four-official-plans-1x-iplc/",
-    "relatedLabel": "闪跃四档官方实录解析"
+    "relatedLabel": "闪跃六档官方口径解析"
   },
   {
     "id": "FAQ-003",
@@ -31,7 +31,7 @@
     "category": "核心机场档案与成本精算",
     "domainCode": "D1",
     "question": "什么是 annual_total 整年总量型套餐？核心库中有哪几款需要特别留意？",
-    "answer": "annual_total 指全年一次性总流量而不按月补满。核心 61 档中仅灵动云（¥99/70GB年）与暮光加速（¥109/70GB年）属于此类，均摊每月仅约 5.83GB，重度用户需改选月重置方案。",
+    "answer": "annual_total 指全年一次性总流量而不按月补满。核心 63 档中包括灵动云（¥99/70GB年）、暮光加速（¥109/70GB年）与闪跃跃迁 Warp（¥134/1TB年），核算时须用年费除以全年总流量，切勿当成每月重置流量。",
     "relatedHref": "/articles/annual-total-quota-trap-70gb-audit/",
     "relatedLabel": "整年总量口径反查手册"
   },
@@ -69,7 +69,7 @@
     "question": "在算价页切换 2× 或 3× 倍率时为什么部分套餐立刻显示“余量不足”？",
     "answer": "如果目标节点采用 2× 倍率计费，实际消耗 100GB 配额仅能传输 50GB 净流量。算价器会将套餐有效额度除以所选倍率，帮助用户提前发现实际可用容量缺口。",
     "relatedHref": "/ledger/",
-    "relatedLabel": "61 款套餐单 GB 算价账本"
+    "relatedLabel": "63 款套餐单 GB 算价账本"
   },
   {
     "id": "FAQ-009",
@@ -256,7 +256,7 @@
     "category": "核心机场档案与成本精算",
     "domainCode": "D1",
     "question": "闪跃（#7）成立于哪一年？采用什么线路与协议？",
-    "answer": "闪跃（ID: shanyue）成立于 2027 年，采用 IPLC 专线架构，收录主流协议为 主流兼容协议（官网实时同步），最低月付门槛为 ¥24。",
+    "answer": "闪跃（ID: shanyue）成立于 2027 年，采用 IPLC 专线架构，收录主流协议为 主流兼容协议（官网实时同步），最低月付门槛为 ¥8。",
     "relatedHref": "/vault/shanyue/",
     "relatedLabel": "闪跃 完整规格档案"
   },
@@ -265,7 +265,7 @@
     "category": "核心机场档案与成本精算",
     "domainCode": "D1",
     "question": "闪跃 目前共收录几款官方套餐？主推月付单 GB 折算多少？",
-    "answer": "档案库共收录 闪跃 4 款套餐（闪动月付24元150GB；飞跃月付44元300GB；年付版96元/年（60GB/月）；年付高配180元/年（120GB/月））。其主推月付「闪动 (Flicker) 150GB」为 ¥24/150GB，1× 倍率下折合约 ¥0.160/GB。",
+    "answer": "档案库共收录 闪跃 6 款套餐（微光 Mini ¥8/月(5GB/月)；闪动 Flicker ¥24/月(150GB/月)；飞跃 Leap ¥44/月(300GB/月)；瞬移 Teleport ¥84/月(600GB/月)；跃迁 Warp ¥134/年(1TB/年)；闪跃年付版 ¥96/年(60GB/月)）。其主推月付「闪动 Flicker」为 ¥24/150GB，1× 倍率下折合约 ¥0.160/GB。",
     "relatedHref": "/vault/shanyue/",
     "relatedLabel": "闪跃 套餐明细表"
   },
@@ -634,7 +634,7 @@
     "category": "核心机场档案与成本精算",
     "domainCode": "D1",
     "question": "在「2027机场库收录口径」场景下，最核心的配置或选型前提是什么？",
-    "answer": "说明2027机场库通过SHA-256数据锁固定20家核心品牌、61款核定套餐与三态优惠码披露的完整合规机制。 工程要点：20家顺序与61款套餐受SHA-256只读保护。",
+    "answer": "说明2027机场库通过SHA-256数据锁固定20家核心品牌、63款核定套餐与三态优惠码披露的完整合规机制。 工程要点：20家顺序与63款套餐受SHA-256只读保护。",
     "relatedHref": "/articles/core-20-archive-methodology-2027/",
     "relatedLabel": "ART-001 · 2027机场库收录口径"
   },
@@ -669,17 +669,17 @@
     "id": "FAQ-075",
     "category": "核心机场档案与成本精算",
     "domainCode": "D1",
-    "question": "在「闪跃四档官方套餐」场景下，最核心的配置或选型前提是什么？",
-    "answer": "完整解析闪跃（#7）经官方面板核定的4款全IPLC 1×倍率方案，澄清月付大流量与年付保活之间的精准定位。 工程要点：全IPLC 1×倍率下账面GB即实际可用GB。",
+    "question": "在「闪跃六档官方套餐」场景下，最核心的配置或选型前提是什么？",
+    "answer": "完整解析闪跃（Shanyue，排名第 7）6 款官方方案：4 档月付（微光 Mini ¥8 至瞬移 Teleport ¥84）与 2 档年付（跃迁 Warp ¥134/1TB年、闪跃年付版 ¥96/年），严格区分年流量与月重置口径。 工程要点：跃迁 Warp ¥134 对应 1TB/年整年总量而非每月 1TB。",
     "relatedHref": "/articles/shanyue-four-official-plans-1x-iplc/",
-    "relatedLabel": "ART-003 · 闪跃四档官方套餐"
+    "relatedLabel": "ART-003 · 闪跃六档官方套餐"
   },
   {
     "id": "FAQ-076",
     "category": "核心机场档案与成本精算",
     "domainCode": "D1",
-    "question": "排查或落地「闪跃四档官方套餐」时有哪些常见误区需要规避？",
-    "answer": "针对核对闪跃最新4款官方截图套餐周期、流量与IPLC 1x口径，需重点注意：年付高配版¥180折合¥0.125/GB为四档最低单价；建议对照本文图示（JK-SVG-03）与检查命令逐项验证。",
+    "question": "排查或落地「闪跃六档官方套餐」时有哪些常见误区需要规避？",
+    "answer": "针对核对闪跃最新6款官方套餐周期、流量、月付与年付核算边界，需重点注意：微光 Mini ¥8/月起覆盖轻量入门，瞬移 ¥84/月提供 600GB/月；建议对照本文图示（JK-SVG-03）与检查命令逐项验证。",
     "relatedHref": "/articles/shanyue-four-official-plans-1x-iplc/",
     "relatedLabel": "查看 ART-003 排障清单"
   },
@@ -724,7 +724,7 @@
     "category": "核心机场档案与成本精算",
     "domainCode": "D1",
     "question": "在「机场套餐计费周期分布」场景下，最核心的配置或选型前提是什么？",
-    "answer": "盘点20家核心品牌61款套餐的周期分类，帮助读者建立月付主力、年付保活与不限时备线三维配置意识。 工程要点：86.9%套餐属于按月重置模型。",
+    "answer": "盘点20家核心品牌63款套餐的周期分类，帮助读者建立月付主力、年付保活与不限时备线三维配置意识。 工程要点：85.7%套餐属于按月重置模型。",
     "relatedHref": "/articles/core-61-plans-billing-period-distribution/",
     "relatedLabel": "ART-006 · 机场套餐计费周期分布"
   },
@@ -733,7 +733,7 @@
     "category": "核心机场档案与成本精算",
     "domainCode": "D1",
     "question": "排查或落地「机场套餐计费周期分布」时有哪些常见误区需要规避？",
-    "answer": "针对按计费周期结构快速过滤符合自身消费习惯的方案，需重点注意：6款不限时包专治低频闲置浪费；建议对照本文图示（JK-SVG-01）与检查命令逐项验证。",
+    "answer": "针对按计费周期结构快速过滤符合自身消费习惯的方案，需重点注意：3款整年总量包需用总价÷年总GB核算边际单价；建议对照本文图示（JK-SVG-01）与检查命令逐项验证。",
     "relatedHref": "/articles/core-61-plans-billing-period-distribution/",
     "relatedLabel": "查看 ART-006 排障清单"
   },

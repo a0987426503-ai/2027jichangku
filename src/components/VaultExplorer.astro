@@ -41,7 +41,7 @@ const defaultBrand = vaultData[0];
         <button type="button" class="jk-chip is-active" data-filter="all">全部 20 家</button>
         <button type="button" class="jk-chip" data-filter="coupon">含优惠码</button>
         <button type="button" class="jk-chip" data-filter="lifetime">不限时包</button>
-        <button type="button" class="jk-chip" data-filter="shanyue_top">重点: #1 & 闪跃</button>
+        <button type="button" class="jk-chip" data-filter="dedicated">专线 (IEPL/IPLC)</button>
       </div>
     </div>
 
@@ -56,7 +56,8 @@ const defaultBrand = vaultData[0];
           data-search={`${b.name} ${b.id} ${b.protocolsRaw} ${b.lineTypeRaw} ${b.discountCode || ''}`.toLowerCase()}
           data-has-coupon={b.discountVerificationStatus !== 'no_coupon' ? '1' : '0'}
           data-has-lifetime={b.hasLifetime ? '1' : '0'}
-          data-highlight={b.id === 'huanqiuti' || b.id === 'shanyue' ? '1' : '0'}
+          data-line-cat={b.lineCategory}
+          data-highlight={b.id === 'huanqiuti' ? '1' : '0'}
         >
           <div style="min-width:0;">
             <div style="display:flex;align-items:center;gap:6px;">
@@ -67,7 +68,6 @@ const defaultBrand = vaultData[0];
                 {b.name}
               </strong>
               {b.id === 'huanqiuti' && <span class="jk-pill jk-pill-verdigris" style="font-size:0.65rem;padding:1px 5px;">固定第一</span>}
-              {b.id === 'shanyue' && <span class="jk-pill jk-pill-cobalt" style="font-size:0.65rem;padding:1px 5px;">官方4档</span>}
               {b.discountCode === 'AMM' && <span class="jk-pill jk-pill-copper" style="font-size:0.65rem;padding:1px 5px;">AMM</span>}
             </div>
             <div class="jk-mono" style="font-size:0.72rem;color:var(--jk-ink-muted);margin-top:2px;">
@@ -178,7 +178,7 @@ const defaultBrand = vaultData[0];
 
       document.getElementById('jkDetailRank').textContent = `#${String(brand.rankReference).padStart(2, '0')} 锁定档案`;
       document.getElementById('jkDetailName').textContent = brand.name;
-      document.getElementById('jkDetailMeta').textContent = `ID: ${brand.id} · 成立于 ${brand.launchedYear}`;
+      document.getElementById('jkDetailMeta').textContent = `ID: ${brand.id}${brand.englishName ? ` (${brand.englishName})` : ''} · 成立于 ${brand.launchedYear}`;
       document.getElementById('jkDetailSummary').textContent = brand.officialProfileSummary;
       document.getElementById('jkDetailArchiveHref').setAttribute('href', `/vault/${brand.id}/`);
       document.getElementById('jkDetailGoHref').setAttribute('href', `/go/${brand.id}/`);
@@ -201,10 +201,19 @@ const defaultBrand = vaultData[0];
           const metrics = activeMult === 2 ? pl.m2 : pl.m1;
           const periodLabel =
             pl.dataPeriod === 'annual_total'
-              ? '<span style="color:var(--jk-copper-deep);font-weight:700;">整年一次性总量（非每月重置，折合 ' + metrics.monthlyEffectiveGb + ' GB/月）</span>'
+              ? '<span style="color:var(--jk-copper-deep);font-weight:700;">年付整年总量（非每月重置，折合 ' + metrics.monthlyEffectiveGb + ' GB/月）</span>'
               : pl.dataPeriod === 'lifetime_quota'
                 ? '一次性不限时流量包'
-                : '按月重置配额';
+                : (pl.period === 'year' ? '年付 · 按月重置配额' : '月付 · 按月重置配额');
+          const priceUnit = pl.period === 'year' ? '/年' : pl.period === 'month' ? '/月' : '/次';
+          const quotaText =
+            pl.dataGb === 1024 && pl.dataPeriod === 'annual_total'
+              ? '1TB/年'
+              : pl.dataPeriod === 'annual_total'
+                ? `${pl.dataGb} GB/年`
+                : pl.period === 'one_time'
+                  ? `${pl.dataGb} GB`
+                  : `${pl.dataGb} GB/月`;
           const noteStr = pl.note ? ` · ${pl.note}` : '';
           return `
             <div class="jk-plan-ledger-row">
@@ -212,8 +221,8 @@ const defaultBrand = vaultData[0];
                 <strong style="font-size:0.9rem;color:var(--jk-ink);">${pl.name}</strong>
                 <div style="font-size:0.76rem;color:var(--jk-ink-muted);">${periodLabel}${noteStr}</div>
               </div>
-              <div class="jk-mono" style="font-weight:800;color:var(--jk-ink);">¥${pl.price}</div>
-              <div class="jk-mono" style="font-size:0.82rem;color:var(--jk-ink-body);">${pl.dataGb} GB</div>
+              <div class="jk-mono" style="font-weight:800;color:var(--jk-ink);">¥${pl.price}${priceUnit}</div>
+              <div class="jk-mono" style="font-size:0.82rem;color:var(--jk-ink-body);">${quotaText}</div>
               <div class="jk-mono" style="font-size:0.82rem;font-weight:700;color:var(--jk-verdigris-deep);text-align:right;">
                 ¥${metrics.unitPricePerGb}/GB
               </div>
@@ -238,7 +247,7 @@ const defaultBrand = vaultData[0];
         let matchF = true;
         if (activeFilter === 'coupon') matchF = btn.getAttribute('data-has-coupon') === '1';
         if (activeFilter === 'lifetime') matchF = btn.getAttribute('data-has-lifetime') === '1';
-        if (activeFilter === 'shanyue_top') matchF = btn.getAttribute('data-highlight') === '1';
+        if (activeFilter === 'dedicated') matchF = btn.getAttribute('data-line-cat') === 'dedicated';
         const show = matchQ && matchF;
         btn.style.display = show ? 'flex' : 'none';
         if (show && !firstVisible) firstVisible = btn.getAttribute('data-brand-id');

@@ -32,14 +32,14 @@ const brandSummaries = providers.map((p) => {
   };
 });
 
-const defaults = ['huanqiuti', 'shanyue', 'guangsuyun'];
+const defaults = ['huanqiuti', 'dalaoyun', 'yunjixiexian'];
 const initialRows = defaults.map((id) => brandSummaries.find((b) => b.id === id)!);
 ---
 
 <section class="jk-panel jk-panel-pad" style="margin-bottom:24px;border-top:4px solid var(--jk-cobalt);">
   <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px;">
     <h2 style="margin:0;font-size:1.15rem;color:var(--jk-ink);">三栏并排品牌对比器（自由挑 3 家核心品牌横评）</h2>
-    <span class="jk-mono" style="font-size:0.78rem;color:var(--jk-ink-muted);">默认展示 #1 环球梯 / #7 闪跃 / #9 光速云</span>
+    <span class="jk-mono" style="font-size:0.78rem;color:var(--jk-ink-muted);">默认展示 #1 环球梯 / #2 大佬云 / #3 云界线</span>
   </div>
 
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px;">
@@ -87,7 +87,7 @@ const initialRows = defaults.map((id) => brandSummaries.find((b) => b.id === id)
           {initialRows.map((b) => (
             <td>
               共 {b.plansCount} 档 · {b.hasAnnual ? '含年付' : '无年付'} · {b.hasLifetime ? '含不限时包' : '无不限时包'}
-              {b.hasAnnualTotal ? ' · 含70GB整年总量' : ''}
+              {b.hasAnnualTotal ? ' · 含整年总量' : ''}
             </td>
           ))}
         </tr>
@@ -133,7 +133,7 @@ const initialRows = defaults.map((id) => brandSummaries.find((b) => b.id === id)
         </tr>
         <tr>
           <td><strong>周期结构</strong></td>
-          ${picks.map((b) => `<td>共 ${b.plansCount} 档 · ${b.hasAnnual ? '含年付' : '无年付'} · ${b.hasLifetime ? '含不限时包' : '无不限时包'}${b.hasAnnualTotal ? ' · 含70GB整年总量' : ''}</td>`).join('')}
+          ${picks.map((b) => `<td>共 ${b.plansCount} 档 · ${b.hasAnnual ? '含年付' : '无年付'} · ${b.hasLifetime ? '含不限时包' : '无不限时包'}${b.hasAnnualTotal ? ' · 含整年总量' : ''}</td>`).join('')}
         </tr>
         <tr>
           <td><strong>优惠码与直达</strong></td>

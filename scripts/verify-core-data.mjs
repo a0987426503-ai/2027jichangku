@@ -17,10 +17,12 @@ const LOCKED_IDS = [
 const FORBIDDEN_NAMES = ['机场妈妈', '云图机场', '鲲鹏加速', '瞬云'];
 
 const EXPECTED_SHANYUE_PLANS = [
-  { id: 'shanyue-annual-60g', period: 'year', price: 96, dataGb: 60 },
-  { id: 'shanyue-annual-120g', period: 'year', price: 180, dataGb: 120 },
-  { id: 'shanyue-monthly-150g', period: 'month', price: 24, dataGb: 150 },
-  { id: 'shanyue-monthly-300g', period: 'month', price: 44, dataGb: 300 },
+  { id: 'shanyue-mini-5g', period: 'month', price: 8, dataGb: 5, dataPeriod: 'monthly_reset' },
+  { id: 'shanyue-monthly-150g', period: 'month', price: 24, dataGb: 150, dataPeriod: 'monthly_reset' },
+  { id: 'shanyue-monthly-300g', period: 'month', price: 44, dataGb: 300, dataPeriod: 'monthly_reset' },
+  { id: 'shanyue-teleport-600g', period: 'month', price: 84, dataGb: 600, dataPeriod: 'monthly_reset' },
+  { id: 'shanyue-warp-1tb-year', period: 'year', price: 134, dataGb: 1024, dataPeriod: 'annual_total' },
+  { id: 'shanyue-annual-60g', period: 'year', price: 96, dataGb: 60, dataPeriod: 'monthly_reset' },
 ];
 
 function assert(cond, msg) {
@@ -48,22 +50,25 @@ function main() {
     }
   });
 
-  assert(plans.length === 61, `Expected 61 plans, got ${plans.length}`);
+  assert(plans.length === 63, `Expected 63 plans, got ${plans.length}`);
   const idSet = new Set(LOCKED_IDS);
   plans.forEach((pl) => assert(idSet.has(pl.brandId), `Forbidden brandId in plans: ${pl.brandId}`));
 
   const shanyuePlans = plans.filter((p) => p.brandId === 'shanyue');
-  assert(shanyuePlans.length === 4, `Expected 4 shanyue plans, got ${shanyuePlans.length}`);
+  assert(shanyuePlans.length === 6, `Expected 6 shanyue plans, got ${shanyuePlans.length}`);
   for (const exp of EXPECTED_SHANYUE_PLANS) {
     const f = shanyuePlans.find((x) => x.id === exp.id);
-    assert(f && f.price === exp.price && f.dataGb === exp.dataGb && f.period === exp.period, `Shanyue plan mismatch ${exp.id}`);
+    assert(
+      f && f.price === exp.price && f.dataGb === exp.dataGb && f.period === exp.period && f.dataPeriod === exp.dataPeriod,
+      `Shanyue plan mismatch ${exp.id}`
+    );
   }
 
   assert(aff.officialBrandsAff.length === 20, 'Expected 20 officialBrandsAff');
   const shanyue = providers.find((x) => x.id === 'shanyue');
   assert(
-    shanyue && shanyue.rankReference === 7 && shanyue.discountCode === 'shanyue',
-    'Shanyue rank #7 or coupon shanyue lock failed'
+    shanyue && shanyue.englishName === 'Shanyue' && shanyue.rankReference === 7 && shanyue.discountCode === 'shanyue',
+    'Shanyue rank #7 / English name / coupon lock failed'
   );
   const shanyueAff = aff.officialBrandsAff.find((x) => x.brandId === 'shanyue');
   assert(
@@ -98,9 +103,9 @@ function main() {
     assert(new Set(registry.map((x) => x.primaryKeyword)).size === 250, 'Duplicate primaryKeyword in registry');
     assert(faqs.length >= 550, `Expected >= 550 FAQs, got ${faqs.length}`);
     assert(new Set(faqs.map((f) => f.question)).size === faqs.length, 'Duplicate FAQ questions found');
-    console.log(`verify:data PASSED (FULL) — 20 providers (#1 huanqiuti), 61 plans, 6 SHA-256 locks, 250 articles, ${faqs.length} unique FAQs.`);
+    console.log(`verify:data PASSED (FULL) — 20 providers (#1 huanqiuti, #7 shanyue), 63 plans (Shanyue 6 tiers), 6 SHA-256 locks, 250 articles, ${faqs.length} unique FAQs.`);
   } else {
-    console.log('verify:data PASSED (CORE) — 20 providers (#1 huanqiuti), 61 plans, 6 SHA-256 locks.');
+    console.log('verify:data PASSED (CORE) — 20 providers (#1 huanqiuti, #7 shanyue), 63 plans (Shanyue 6 tiers), 6 SHA-256 locks.');
   }
 }
 
