@@ -1,0 +1,230 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BrandComparator from '@/components/BrandComparator.astro';
+import CouponStatusPill from '@/components/CouponStatusPill.astro';
+import DiagramSvg from '@/components/DiagramSvg.astro';
+import {
+  computePlanMetrics,
+  getAllCoupons,
+  getAllPlans,
+  getCoreProviders,
+} from '@/lib/core-guard';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+const providers = getCoreProviders();
+const plans = getAllPlans();
+const coupons = getAllCoupons();
+
+const providerMap = new Map(providers.map((p) => [p.id, p]));
+
+const enrichedPlans = plans.map((pl) => {
+  const b = providerMap.get(pl.brandId)!;
+  return {
+    ...pl,
+    brandName: b.name,
+    rank: b.rankReference,
+    lineType: b.lineTypeRaw,
+    m1: computePlanMetrics(pl, 1),
+    m2: computePlanMetrics(pl, 2),
+  };
+});
+
+const seo = {
+  title: '算价比对台账 — 61 款套餐单 GB 计算器与 20 家优惠码三态核验',
+  description: '覆盖 2027机场库 61 款官方核定套餐的交互算价器（支持 1×/2×/3× 倍率与按月需要 GB 反向过滤），以及 20 家优惠码实时核验状态表。',
+  path: '/ledger/',
+  schemas: [
+    buildBreadcrumbSchema([
+      { name: '首页', path: '/' },
+      { name: '算价比对', path: '/ledger/' },
+    ]),
+  ],
+};
+---
+
+<BaseLayout seo={seo}>
+  <div class="jk-sec-head">
+    <h1 class="jk-sec-title">
+      <span class="jk-sec-code">LEDGER</span>
+      61 款套餐算价终端与 20 家优惠码核验台账
+    </h1>
+    <span class="jk-sec-sub">显式隔离 monthly_reset、annual_total 与 lifetime_quota 三类计费口径</span>
+  </div>
+
+  <BrandComparator />
+
+  <!-- 交互式单 GB 与倍率算价器 -->
+  <section class="jk-panel jk-panel-pad" style="border-top:4px solid var(--jk-verdigris);">
+    <h2 style="margin:0 0 12px;font-size:1.12rem;color:var(--jk-ink);">交互式真实单 GB 折算筛选器</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px;">
+      <div>
+        <label for="jkCalcPeriod" style="display:block;font-size:0.8rem;font-weight:700;margin-bottom:4px;">计费周期过滤</label>
+        <select id="jkCalcPeriod" class="jk-input">
+          <option value="all">全部 61 款套餐</option>
+          <option value="monthly_reset">按月重置（月付 + 常规年付 53 款）</option>
+          <option value="annual_total">整年总量（注意月均陷阱 2 款）</option>
+          <option value="lifetime_quota">一次性不限时流量包（6 款）</option>
+        </select>
+      </div>
+      <div>
+        <label for="jkCalcMult" style="display:block;font-size:0.8rem;font-weight:700;margin-bottom:4px;">预估节点平均倍率</label>
+        <select id="jkCalcMult" class="jk-input">
+          <option value="1">1×（无倍率消耗 / 闪跃全 1×）</option>
+          <option value="1.5">1.5×（混合中倍率）</option>
+          <option value="2">2×（双倍扣减折算）</option>
+          <option value="3">3×（高倍率专线折算）</option>
+        </select>
+      </div>
+      <div>
+        <label for="jkCalcNeedGb" style="display:block;font-size:0.8rem;font-weight:700;margin-bottom:4px;">实际月均需要真实流量 (GB)</label>
+        <input id="jkCalcNeedGb" type="number" class="jk-input" value="60" min="1" max="1000" />
+      </div>
+      <div>
+        <label for="jkCalcSort" style="display:block;font-size:0.8rem;font-weight:700;margin-bottom:4px;">排序方式</label>
+        <select id="jkCalcSort" class="jk-input">
+          <option value="unit">按折算后单 GB 最低升序</option>
+          <option value="price">按标称总价升序</option>
+          <option value="rank">按核心排名 1–20 顺序</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="jk-scroll-box" style="max-height:520px;overflow-y:auto;">
+      <table class="jk-table" id="jkLedgerTable">
+        <thead>
+          <tr>
+            <th>排名 / 品牌</th>
+            <th>套餐名称</th>
+            <th>标价</th>
+            <th>原始配额</th>
+            <th>周期口径</th>
+            <th>折后可用量</th>
+            <th>真实单 GB</th>
+            <th>达标</th>
+          </tr>
+        </thead>
+        <tbody id="jkLedgerTbody">
+          {enrichedPlans.map((pl) => (
+            <tr>
+              <td class="jk-mono"><a href={`/vault/${pl.brandId}/`}>#{pl.rank} {pl.brandName}</a></td>
+              <td>{pl.name}</td>
+              <td class="jk-mono">¥{pl.price}</td>
+              <td class="jk-mono">{pl.dataGb}GB</td>
+              <td>{pl.dataPeriod}</td>
+              <td class="jk-mono">{pl.m1.totalPeriodGb}GB</td>
+              <td class="jk-mono"><strong>¥{pl.m1.unitPricePerGb}</strong></td>
+              <td class="jk-mono">{pl.m1.monthlyEffectiveGb >= 60 ? '✓' : '余量不足'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="jk-sec">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;">
+      <DiagramSvg diagramId="JK-SVG-02" />
+      <DiagramSvg diagramId="JK-SVG-03" />
+    </div>
+  </section>
+
+  <!-- 20 家优惠码三态核验台账 -->
+  <section id="coupons" class="jk-sec">
+    <div class="jk-sec-head">
+      <h2 class="jk-sec-title">20 家核心机场优惠码与核验状态台账</h2>
+      <span class="jk-sec-sub">严格区分待核销 (AMM)、历史快照与无公开码三态</span>
+    </div>
+    <div class="jk-scroll-box">
+      <table class="jk-table">
+        <thead>
+          <tr>
+            <th>排名</th>
+            <th>品牌</th>
+            <th>优惠码</th>
+            <th>记录权益说明</th>
+            <th>核验状态</th>
+            <th>核查日期</th>
+            <th>直达验证</th>
+          </tr>
+        </thead>
+        <tbody>
+          {coupons.map((c) => (
+            <tr>
+              <td class="jk-mono">#{String(c.rankReference).padStart(2, '0')}</td>
+              <td><a href={`/vault/${c.brandId}/`}><strong>{c.brandName}</strong></a></td>
+              <td class="jk-mono"><strong>{c.discountCode || '—'}</strong></td>
+              <td style="font-size:0.82rem;">{c.discountBenefit || '无固定折扣码'}</td>
+              <td><CouponStatusPill code={c.discountCode} status={c.verificationStatus} benefit={c.discountBenefit} /></td>
+              <td class="jk-mono" style="font-size:0.78rem;">{c.checkedAt || '—'}</td>
+              <td><a href={`/go/${c.brandId}/`} class="jk-btn" style="padding:4px 8px;font-size:0.76rem;" rel="nofollow">跳转页 →</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline define:vars={{ enrichedPlans }}>
+  (() => {
+    const periodEl = document.getElementById('jkCalcPeriod');
+    const multEl = document.getElementById('jkCalcMult');
+    const needEl = document.getElementById('jkCalcNeedGb');
+    const sortEl = document.getElementById('jkCalcSort');
+    const tbody = document.getElementById('jkLedgerTbody');
+    if (!periodEl || !tbody) return;
+
+    function recalc() {
+      const pFilter = periodEl.value;
+      const mult = Number(multEl.value) || 1;
+      const needGb = Number(needEl.value) || 0;
+      const sortBy = sortEl.value;
+
+      const rows = enrichedPlans
+        .filter((pl) => pFilter === 'all' || pl.dataPeriod === pFilter)
+        .map((pl) => {
+          const effTotal = pl.period === 'year'
+            ? (pl.dataPeriod === 'annual_total' ? pl.dataGb / mult : (pl.dataGb * 12) / mult)
+            : pl.dataGb / mult;
+          const effMonthly = pl.period === 'year' && pl.dataPeriod === 'annual_total'
+            ? (pl.dataGb / mult) / 12
+            : pl.dataGb / mult;
+          const unit = pl.price / effTotal;
+          return { ...pl, effTotal, effMonthly, unit };
+        });
+
+      rows.sort((a, b) => {
+        if (sortBy === 'price') return a.price - b.price;
+        if (sortBy === 'rank') return a.rank - b.rank || a.price - b.price;
+        return a.unit - b.unit;
+      });
+
+      tbody.innerHTML = rows.map((r) => {
+        const badge =
+          r.dataPeriod === 'annual_total'
+            ? '<span class="jk-pill jk-pill-copper">整年总量</span>'
+            : r.dataPeriod === 'lifetime_quota'
+              ? '<span class="jk-pill jk-pill-cobalt">不限时包</span>'
+              : '<span class="jk-pill jk-pill-verdigris">每月重置</span>';
+        const fits = r.effMonthly >= needGb
+          ? '<span style="color:var(--jk-verdigris-deep);font-weight:700;">✓ 满足</span>'
+          : '<span style="color:var(--jk-ink-muted);">低于需求</span>';
+        return `
+          <tr>
+            <td class="jk-mono"><a href="/vault/${r.brandId}/">#${r.rank} ${r.brandName}</a></td>
+            <td>${r.name}</td>
+            <td class="jk-mono">¥${r.price}</td>
+            <td class="jk-mono">${r.dataGb}GB</td>
+            <td>${badge}</td>
+            <td class="jk-mono">${r.effTotal.toFixed(1)}GB (${r.effMonthly.toFixed(1)}GB/月)</td>
+            <td class="jk-mono"><strong>¥${r.unit.toFixed(3)}/GB</strong></td>
+            <td class="jk-mono">${fits}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    [periodEl, multEl, needEl, sortEl].forEach((el) => el.addEventListener('input', recalc));
+    recalc();
+  })();
+</script>

@@ -1,0 +1,37 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE_DOMAIN, SITE_NAME } from '@/lib/nav';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+const seo = {
+  title: '免责声明与推广链接披露',
+  description: `${SITE_NAME} 关于推广佣金披露、优惠码核验边界、不提供虚拟测速数据与合法合规使用准则的完整声明。`,
+  path: '/disclaimer/',
+  schemas: [
+    buildBreadcrumbSchema([
+      { name: '首页', path: '/' },
+      { name: '免责声明', path: '/disclaimer/' },
+    ]),
+  ],
+};
+---
+
+<BaseLayout seo={seo}>
+  <div class="jk-sec-head">
+    <h1 class="jk-sec-title"><span class="jk-sec-code">LEGAL</span>免责声明与推广关系披露</h1>
+  </div>
+  <div class="jk-panel jk-panel-pad jk-prose">
+    <h2>1. 推广返佣与独立跳转声明</h2>
+    <p>
+      {SITE_NAME}（{SITE_DOMAIN}）部分指向第三方网络服务官网的链接经由 <code>/go/[brandId]/</code> 跳转网关并携带推荐代码（Affiliate Code）。若您通过本站通道注册购买，站方可能获得官方返佣，但不会额外增加您的结账费用，也不影响排名或规格原始记录。
+    </p>
+    <h2>2. 优惠码与套餐价格有效边界</h2>
+    <p>
+      核心 20 家机场套餐价格与优惠代码源自历史公开快照或截图记录。标注为 <code>recorded_pending_checkout</code>（如光速云 <code>AMM</code>）或 <code>snapshot_recorded</code> 的代码均需以官网结账页实时显示为准。
+    </p>
+    <h2>3. 合规网络使用原则</h2>
+    <p>
+      本站所有 Linux、OpenWrt、路由协议、DNS 与 AI 开发工具代理配置文档均旨在用于学术研究、跨境研发协作与网络工程排障，请遵守所在地法律法规。
+    </p>
+  </div>
+</BaseLayout>

@@ -1,0 +1,319 @@
+---
+import '@/styles/tokens.css';
+import '@/styles/components.css';
+import {
+  ARCHIVE_QUICK_ANCHORS,
+  FOOTER_GROUPS,
+  PRIMARY_NAV,
+  SITE_DOMAIN,
+  SITE_NAME,
+  SITE_TAGLINE,
+} from '@/lib/nav';
+import { KNOWLEDGE_DOMAINS } from '@/lib/clusters';
+import { buildWebSiteSchema, canonicalUrl, type SeoMeta } from '@/lib/seo';
+
+interface Props {
+  seo: SeoMeta;
+  showQuickAnchors?: boolean;
+}
+
+const { seo, showQuickAnchors = false } = Astro.props;
+const robotsContent = `${seo.noindex ? 'noindex' : 'index'}, ${seo.nofollow ? 'nofollow' : 'follow'}`;
+const fullTitle = seo.title.includes(SITE_NAME) ? seo.title : `${seo.title} — ${SITE_NAME}`;
+const schemas = [buildWebSiteSchema(), ...(seo.schemas ?? [])];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={seo.description} />
+    <meta name="robots" content={robotsContent} />
+    <link rel="canonical" href={canonicalUrl(seo.path)} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content={seo.type ?? 'website'} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={seo.description} />
+    <meta property="og:url" content={canonicalUrl(seo.path)} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={seo.description} />
+    {schemas.map((s) => (
+      <script type="application/ld+json" set:html={JSON.stringify(s)} />
+    ))}
+  </head>
+  <body>
+    <a href="#jk-main-content" class="jk-skip-link">跳至正文内容</a>
+
+    <header class="jk-topbar">
+      <div class="jk-topbar-inner">
+        <a href="/" class="jk-brand" aria-label={`${SITE_NAME} 首页`}>
+          <img src="/assets/logo-jichangku.svg" alt={`${SITE_NAME} 数据档案标识`} width="34" height="34" />
+          <span class="jk-brand-text">
+            <span class="jk-brand-name">{SITE_NAME}</span>
+            <span class="jk-brand-domain">{SITE_DOMAIN.toUpperCase()}</span>
+          </span>
+        </a>
+
+        <nav class="jk-nav" aria-label="主导航">
+          {PRIMARY_NAV.map((item) => {
+            const isActive = seo.path === item.href || (item.href !== '/' && seo.path.startsWith(item.href));
+            if (item.kind === 'drawer') {
+              return (
+                <button
+                  type="button"
+                  id="jkKbDrawerBtn"
+                  class={`jk-nav-drawer-btn ${seo.path.startsWith('/kb/') || seo.path.startsWith('/articles/') ? 'is-active' : ''}`}
+                  aria-expanded="false"
+                  aria-controls="jkKbDrawer"
+                >
+                  <span>{item.label}</span>
+                  {item.badge && <span class="jk-nav-badge">{item.badge}</span>}
+                  <span aria-hidden="true" style="font-size:0.75rem;">⊞</span>
+                </button>
+              );
+            }
+            return (
+              <a href={item.href} class={`jk-nav-link ${isActive ? 'is-active' : ''}`}>
+                <span>{item.label}</span>
+                {item.badge && <span class="jk-nav-badge">{item.badge}</span>}
+              </a>
+            );
+          })}
+        </nav>
+
+        <form class="jk-top-search" action="/search/" method="get" role="search" aria-label="全站离线搜索">
+          <input
+            id="jkTopSearchInput"
+            type="search"
+            name="q"
+            placeholder="搜品牌 / 套餐 / Linux / 协议..."
+            aria-label="全站关键词检索"
+          />
+          <kbd class="jk-kbd" title="快捷键 Ctrl+K 或 /">Ctrl+K</kbd>
+        </form>
+
+        <div class="jk-mobile-actions">
+          <a href="/search/" class="jk-icon-btn" aria-label="前往全站搜索">检索</a>
+          <button
+            type="button"
+            id="jkMobileMenuBtn"
+            class="jk-icon-btn"
+            aria-expanded="false"
+            aria-controls="jkMobileDrawer"
+          >
+            目录 ≡
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 唯一结构化全宽知识抽屉（点击触发，Esc 关闭） -->
+    <div id="jkKbDrawer" class="jk-mega-drawer" hidden role="region" aria-label="八大工程知识域目录">
+      <div style="max-width:1320px;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:0.86rem;font-weight:700;color:var(--jk-ink);">
+          2027机场库 · 八大技术知识域目录（250 篇独立选题全收录）
+        </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <a href="/articles/" style="font-size:0.82rem;font-weight:700;">全部 250 篇文章目录 →</a>
+          <a href="/kb/" style="font-size:0.82rem;font-weight:700;">八大技术域总图谱 →</a>
+          <button type="button" id="jkKbDrawerClose" class="jk-btn" style="padding:4px 10px;font-size:0.78rem;">关闭 (Esc)</button>
+        </div>
+      </div>
+      <div class="jk-mega-grid">
+        {KNOWLEDGE_DOMAINS.map((dom) => (
+          <a href={dom.hubPath} class="jk-mega-card">
+            <div class="jk-mega-head">
+              <span>{dom.code} · {dom.shortName}</span>
+              <span class="jk-nav-badge">{dom.plannedCount} 篇</span>
+            </div>
+            <div class="jk-mega-desc">{dom.description}</div>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <!-- 手机端全高分类抽屉 -->
+    <div id="jkMobileDrawer" class="jk-mobile-drawer" hidden role="dialog" aria-modal="true" aria-label="移动端导航菜单">
+      <div class="jk-mobile-sheet">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--jk-rail-border);">
+          <strong style="font-size:0.95rem;">{SITE_NAME} · 导航目录</strong>
+          <button type="button" id="jkMobileCloseBtn" class="jk-icon-btn">关闭 ✕</button>
+        </div>
+        <form action="/search/" method="get" style="display:flex;gap:6px;">
+          <input type="search" name="q" class="jk-input" placeholder="输入关键词搜索..." aria-label="移动端站内检索" />
+          <button type="submit" class="jk-btn jk-btn-primary">搜</button>
+        </form>
+        <div>
+          <p class="jk-rail-group-title">一级频道</p>
+          <ul class="jk-rail-list">
+            {PRIMARY_NAV.map((item) => (
+              <li>
+                <a href={item.href} class="jk-rail-link">
+                  <span>{item.label}</span>
+                  {item.badge && <span class="jk-rail-count">{item.badge}</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p class="jk-rail-group-title">八大工程知识域</p>
+          <ul class="jk-rail-list">
+            {KNOWLEDGE_DOMAINS.map((dom) => (
+              <li>
+                <a href={dom.hubPath} class="jk-rail-link">
+                  <span>{dom.code} · {dom.shortName}</span>
+                  <span class="jk-rail-count">{dom.plannedCount}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 桌面端常驻左轨 + 主工作台 -->
+    <div class="jk-workbench">
+      <aside class="jk-rail" aria-label="档案库索引侧栏">
+        <div class="jk-rail-lock">
+          <strong>SHA-256 DATA LOCKED</strong>
+          <span>20 家核心品牌 · 61 款套餐 · #1 环球梯锁定 · 严禁三方混入</span>
+        </div>
+
+        {showQuickAnchors && (
+          <div>
+            <p class="jk-rail-group-title">本页档案定位</p>
+            <ul class="jk-rail-list">
+              {ARCHIVE_QUICK_ANCHORS.map((a) => (
+                <li>
+                  <a href={a.href} class="jk-rail-link">{a.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div>
+          <p class="jk-rail-group-title">工程知识域 (250 篇)</p>
+          <ul class="jk-rail-list">
+            {KNOWLEDGE_DOMAINS.map((dom) => {
+              const active = seo.path.startsWith(dom.hubPath);
+              return (
+                <li>
+                  <a href={dom.hubPath} class={`jk-rail-link ${active ? 'is-active' : ''}`}>
+                    <span>{dom.code} · {dom.shortName}</span>
+                    <span class="jk-rail-count">{dom.plannedCount}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <div>
+          <p class="jk-rail-group-title">核心档案直达</p>
+          <ul class="jk-rail-list">
+            <li><a href="/vault/huanqiuti/" class="jk-rail-link"><span>#1 环球梯 (HQ66)</span><span class="jk-rail-count">¥19起</span></a></li>
+            <li><a href="/vault/shanyue/" class="jk-rail-link"><span>#7 闪跃 (官网4档)</span><span class="jk-rail-count">1×IPLC</span></a></li>
+            <li><a href="/vault/guangsuyun/" class="jk-rail-link"><span>#9 光速云 (AMM)</span><span class="jk-rail-count">待核销</span></a></li>
+            <li><a href="/ledger/" class="jk-rail-link"><span>单 GB 倍率算价台账</span><span class="jk-rail-count">61档</span></a></li>
+          </ul>
+        </div>
+      </aside>
+
+      <div class="jk-main">
+        <main id="jk-main-content" class="jk-page-wrap">
+          <slot />
+        </main>
+
+        <footer class="jk-footer">
+          <div class="jk-footer-inner">
+            <div class="jk-footer-grid">
+              <div>
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                  <img src="/assets/logo-jichangku.svg" alt={SITE_NAME} width="32" height="32" />
+                  <div>
+                    <strong style="font-size:1rem;color:#FFFFFF;">{SITE_NAME}</strong>
+                    <div class="jk-mono" style="font-size:0.72rem;color:#94A3B8;">{SITE_DOMAIN}</div>
+                  </div>
+                </div>
+                <p style="font-size:0.82rem;color:#94A3B8;margin:0 0 10px;line-height:1.55;">
+                  {SITE_TAGLINE}。所有品牌排名与套餐规格源自经 SHA-256 锁定校验的公开资料快照，不编造主观测速结论，优惠码与最终费用请以各官网结账页实时显示为准。
+                </p>
+              </div>
+              {FOOTER_GROUPS.map((grp) => (
+                <div class="jk-footer-col">
+                  <h3>{grp.title}</h3>
+                  <ul>
+                    {grp.links.map((lk) => (
+                      <li><a href={lk.href}>{lk.label}</a></li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-top:16px;font-size:0.78rem;color:#94A3B8;">
+              <span>© 2027 {SITE_NAME} ({SITE_DOMAIN}) · 静态架构与公开规格档案库</span>
+              <span>包含推广跳转标识 (/go/*) · 严格遵循透明披露规范</span>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <script is:inline>
+      (() => {
+        const kbBtn = document.getElementById('jkKbDrawerBtn');
+        const kbDrawer = document.getElementById('jkKbDrawer');
+        const kbClose = document.getElementById('jkKbDrawerClose');
+        const mobBtn = document.getElementById('jkMobileMenuBtn');
+        const mobDrawer = document.getElementById('jkMobileDrawer');
+        const mobClose = document.getElementById('jkMobileCloseBtn');
+        const searchInput = document.getElementById('jkTopSearchInput');
+
+        function toggleKb(open) {
+          if (!kbBtn || !kbDrawer) return;
+          const next = typeof open === 'boolean' ? open : kbDrawer.hidden;
+          kbDrawer.hidden = !next;
+          kbBtn.setAttribute('aria-expanded', String(next));
+        }
+
+        function toggleMob(open) {
+          if (!mobBtn || !mobDrawer) return;
+          const next = typeof open === 'boolean' ? open : mobDrawer.hidden;
+          mobDrawer.hidden = !next;
+          mobBtn.setAttribute('aria-expanded', String(next));
+        }
+
+        kbBtn?.addEventListener('click', () => toggleKb());
+        kbClose?.addEventListener('click', () => toggleKb(false));
+        mobBtn?.addEventListener('click', () => toggleMob());
+        mobClose?.addEventListener('click', () => toggleMob(false));
+        mobDrawer?.addEventListener('click', (e) => {
+          if (e.target === mobDrawer || (e.target instanceof Element && e.target.closest('a'))) {
+            toggleMob(false);
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            toggleKb(false);
+            toggleMob(false);
+          }
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            if (searchInput && searchInput.offsetParent !== null) {
+              searchInput.focus();
+            } else {
+              window.location.href = '/search/';
+            }
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

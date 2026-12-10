@@ -1,0 +1,65 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getDataIssuesLedger } from '@/lib/core-guard';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+const ledger = getDataIssuesLedger();
+
+const seo = {
+  title: '收录方法论与 SHA-256 数据保护锁说明',
+  description: '披露 2027机场库核心 20 家机场数据的快照来源、SHA-256 哈希锁、annual_total 防错标识与反虚构内容校验准则。',
+  path: '/methodology/',
+  schemas: [
+    buildBreadcrumbSchema([
+      { name: '首页', path: '/' },
+      { name: '收录方法论', path: '/methodology/' },
+    ]),
+  ],
+};
+---
+
+<BaseLayout seo={seo}>
+  <div class="jk-sec-head">
+    <h1 class="jk-sec-title">
+      <span class="jk-sec-code">METHODOLOGY</span>
+      收录方法论、SHA-256 数据锁与异常台账
+    </h1>
+  </div>
+
+  <div class="jk-panel jk-panel-pad jk-prose">
+    <h2>1. 核心 20 家白名单与零虚构铁律</h2>
+    <ul>
+      <li><strong>20 家锁定序列</strong>：以 <code>huanqiuti</code>（环球梯）固定第 1 顺位，全库严格保持 20 家自有核定品牌、61 款套餐。严禁混入未审计的第三方同行机场。</li>
+      <li><strong>真实边界声明</strong>：本站不编造任何主观延迟（ms）或吞吐速度（Mbps）测速表格，所有数值均来源于公开快照或官方面板截图（如闪跃 4 档官方方案）。</li>
+      <li><strong>优惠码三态模型</strong>：显式区分 <code>recorded_pending_checkout</code>（如光速云 AMM）、<code>snapshot_recorded</code>（历史快照收录）与 <code>no_coupon</code>（无固定码）。</li>
+    </ul>
+
+    <h2>2. 已记录并受程序锁保护的数据差异项（共 {ledger.totalIssuesCount} 项）</h2>
+    <p>{ledger.note}</p>
+  </div>
+
+  <div class="jk-scroll-box" style="margin-top:14px;">
+    <table class="jk-table">
+      <thead>
+        <tr>
+          <th>问题 ID</th>
+          <th>级别</th>
+          <th>品牌</th>
+          <th>影响范围</th>
+          <th>保护状态</th>
+        </tr>
+      </thead>
+      <tbody>
+        {ledger.issues.slice(0, 12).map((iss: any) => (
+          <tr>
+            <td class="jk-mono" style="font-size:0.78rem;">{iss.issueId}</td>
+            <td><span class="jk-pill jk-pill-copper">{iss.severity}</span></td>
+            <td>{iss.brandName} ({iss.brandId})</td>
+            <td style="font-size:0.82rem;">{iss.affectedScope}</td>
+            <td class="jk-mono" style="font-size:0.78rem;">{iss.status}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</BaseLayout>

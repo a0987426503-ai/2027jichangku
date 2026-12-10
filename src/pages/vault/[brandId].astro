@@ -1,0 +1,149 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CouponStatusPill from '@/components/CouponStatusPill.astro';
+import { computePlanMetrics, getCoreProviders, getPlansForBrand } from '@/lib/core-guard';
+import { getArticlesForBrand } from '@/lib/articles';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+export function getStaticPaths() {
+  return getCoreProviders().map((p) => ({
+    params: { brandId: p.id },
+    props: { provider: p },
+  }));
+}
+
+const { provider } = Astro.props;
+const plans = getPlansForBrand(provider.id);
+const relatedArticles = getArticlesForBrand(provider.id);
+
+const seo = {
+  title: `${provider.name}（#${provider.rankReference}）2027 套餐规格与优惠码档案`,
+  description: `${provider.name}（${provider.id}）成立于 ${provider.launchedYear} 年，${provider.lineTypeRaw} 架构、${provider.protocolsRaw} 协议，最低月付 ¥${provider.minMonthlyPrice}。查看 ${plans.length} 款官方套餐单 GB 精算与优惠码核验状态。`,
+  path: `/vault/${provider.id}/`,
+  schemas: [
+    buildBreadcrumbSchema([
+      { name: '首页', path: '/' },
+      { name: '机场库', path: '/vault/' },
+      { name: provider.name, path: `/vault/${provider.id}/` },
+    ]),
+  ],
+};
+---
+
+<BaseLayout seo={seo}>
+  <nav aria-label="面包屑导航" style="font-size:0.82rem;color:var(--jk-ink-muted);margin-bottom:12px;">
+    <a href="/">首页</a> / <a href="/vault/">机场库</a> / <strong>#{provider.rankReference} {provider.name}</strong>
+  </nav>
+
+  <section class="jk-panel jk-panel-pad" style="border-top:4px solid var(--jk-cobalt);">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:14px;">
+      <div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
+          <span class="jk-sec-code">RANK #{String(provider.rankReference).padStart(2, '0')}</span>
+          <span class="jk-pill jk-pill-verdigris">{provider.lineTypeRaw}</span>
+          <span class="jk-pill jk-pill-cobalt">{provider.protocolsRaw}</span>
+          <span class="jk-mono" style="font-size:0.78rem;color:var(--jk-ink-muted);">成立于 {provider.launchedYear}</span>
+        </div>
+        <h1 style="margin:0 0 8px;font-size:1.6rem;color:var(--jk-ink);">
+          {provider.name}（{provider.id}）公开规格档案
+        </h1>
+        <p style="margin:0;color:var(--jk-ink-body);max-width:74ch;">{provider.officialProfileSummary}</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;min-width:190px;">
+        <a href={`/go/${provider.id}/`} class="jk-btn jk-btn-primary" rel="nofollow">前往官网跳转网关 →</a>
+        <a href="/ledger/" class="jk-btn">在 61 档账本中横评</a>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--jk-border);display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+      <CouponStatusPill code={provider.discountCode} status={provider.discountVerificationStatus} benefit={provider.discountBenefit} />
+      <span style="font-size:0.82rem;color:var(--jk-ink-muted);">
+        {provider.discountValidUntil || '优惠规则以官网结账页实时显示为准'}
+      </span>
+    </div>
+  </section>
+
+  <section class="jk-sec">
+    <div class="jk-sec-head">
+      <h2 class="jk-sec-title">收录套餐明细与保守单 GB 精算（共 {plans.length} 款）</h2>
+    </div>
+    <div class="jk-scroll-box">
+      <table class="jk-table">
+        <thead>
+          <tr>
+            <th>套餐名称</th>
+            <th>计费周期</th>
+            <th>价格</th>
+            <th>标称流量</th>
+            <th>重置口径</th>
+            <th>1× 单GB</th>
+            <th>2× 单GB</th>
+            <th>月均折算</th>
+          </tr>
+        </thead>
+        <tbody>
+          {plans.map((pl) => {
+            const m1 = computePlanMetrics(pl, 1);
+            const m2 = computePlanMetrics(pl, 2);
+            return (
+              <tr>
+                <td>
+                  <strong>{pl.name}</strong>
+                  {pl.note && <div style="font-size:0.76rem;color:var(--jk-ink-muted);">{pl.note}</div>}
+                </td>
+                <td class="jk-mono">{pl.period === 'month' ? '月付' : pl.period === 'year' ? '年付' : '一次性'}</td>
+                <td class="jk-mono"><strong>¥{pl.price}</strong></td>
+                <td class="jk-mono">{pl.dataGb} GB</td>
+                <td>
+                  {pl.dataPeriod === 'annual_total' ? (
+                    <span class="jk-pill jk-pill-copper">整年总量（约 {m1.monthlyEffectiveGb}GB/月）</span>
+                  ) : pl.dataPeriod === 'lifetime_quota' ? (
+                    <span class="jk-pill jk-pill-cobalt">不限时永久额度</span>
+                  ) : (
+                    <span class="jk-pill jk-pill-verdigris">每月重置</span>
+                  )}
+                </td>
+                <td class="jk-mono"><strong>¥{m1.unitPricePerGb}</strong></td>
+                <td class="jk-mono">¥{m2.unitPricePerGb}</td>
+                <td class="jk-mono">¥{m1.monthlyEquivalentPrice}/月</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="jk-sec">
+    <div class="jk-panel jk-panel-pad">
+      <h2 style="margin:0 0 10px;font-size:1.1rem;color:var(--jk-ink);">工程参数与透明免责口径</h2>
+      <ul style="margin:0;padding-left:18px;font-size:0.88rem;color:var(--jk-ink-body);">
+        <li>客户端兼容：{provider.clientSupport}</li>
+        <li>并发与设备限制：{provider.deviceLimitType}</li>
+        <li>退款与售后条款：{provider.refundPolicy}</li>
+        <li>AFF 推广识别码：<code class="jk-mono">{provider.affiliateCode}</code>（来源状态：{provider.affiliateStatus}）</li>
+        <li>真实性声明：本站仅记录公开价格、线路架构与协议参数，不编造主观测速数据；所有最新额度请以官网实时页面为准。</li>
+      </ul>
+    </div>
+  </section>
+
+  {relatedArticles.length > 0 && (
+    <section class="jk-sec">
+      <div class="jk-sec-head">
+        <h2 class="jk-sec-title">关联工程解析文章</h2>
+      </div>
+      <div class="jk-panel">
+        {relatedArticles.map((art) => (
+          <a href={`/articles/${art.slug}/`} class="jk-domain-row">
+            <span class="jk-domain-badge">{art.id}</span>
+            <div>
+              <strong>{art.title}</strong>
+              <div style="font-size:0.8rem;color:var(--jk-ink-muted);">{art.summary}</div>
+            </div>
+            <span class="jk-mono" style="font-size:0.78rem;">阅读 →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</BaseLayout>

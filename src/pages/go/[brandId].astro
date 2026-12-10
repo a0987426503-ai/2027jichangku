@@ -1,0 +1,97 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CouponStatusPill from '@/components/CouponStatusPill.astro';
+import { getCoreProviders, getPlansForBrand } from '@/lib/core-guard';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+export function getStaticPaths() {
+  return getCoreProviders().map((p) => ({
+    params: { brandId: p.id },
+    props: { provider: p },
+  }));
+}
+
+const { provider } = Astro.props;
+const plans = getPlansForBrand(provider.id);
+
+const seo = {
+  title: `前往 ${provider.name} 官网授权通道 (${provider.id})`,
+  description: `2027机场库核心品牌 ${provider.name} 的独立 AFF 跳转网关页，核对优惠码状态并安全跳转至官网。`,
+  path: `/go/${provider.id}/`,
+  noindex: true,
+  nofollow: true,
+  schemas: [
+    buildBreadcrumbSchema([
+      { name: '首页', path: '/' },
+      { name: provider.name, path: `/vault/${provider.id}/` },
+      { name: '跳转网关', path: `/go/${provider.id}/` },
+    ]),
+  ],
+};
+---
+
+<BaseLayout seo={seo}>
+  <div class="jk-panel jk-panel-pad" style="max-width:720px;margin:20px auto;border-top:4px solid var(--jk-cobalt);">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+      <span class="jk-sec-code">AFF GATEWAY · #{String(provider.rankReference).padStart(2, '0')}</span>
+      <span class="jk-mono" style="font-size:0.76rem;color:var(--jk-ink-muted);">affiliateCode: {provider.affiliateCode}</span>
+    </div>
+
+    <h1 style="margin:0 0 8px;font-size:1.45rem;color:var(--jk-ink);">
+      即将前往：{provider.name}（{provider.id}）官网通道
+    </h1>
+    <p style="margin:0 0 14px;font-size:0.9rem;color:var(--jk-ink-body);">
+      本页面为 2027机场库受控推广跳转网关（已配置 <code>noindex, nofollow</code>）。目标链接源自经 SHA-256 校验的核心数据库，请核对下方优惠码状态后点击进入官网。
+    </p>
+
+    <div style="padding:12px 14px;background:var(--jk-surface-alt);border:1px solid var(--jk-border);border-radius:var(--jk-radius-sm);margin-bottom:14px;">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+        <CouponStatusPill code={provider.discountCode} status={provider.discountVerificationStatus} benefit={provider.discountBenefit} />
+        {provider.discountCode && (
+          <button type="button" id="jkCopyCodeBtn" data-code={provider.discountCode} class="jk-btn" style="padding:4px 10px;font-size:0.78rem;">
+            复制优惠码：{provider.discountCode}
+          </button>
+        )}
+      </div>
+      <div style="margin-top:8px;font-size:0.8rem;color:var(--jk-ink-muted);">
+        目标地址：<code class="jk-mono" style="word-break:break-all;">{provider.affiliateUrl}</code>
+      </div>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <strong style="font-size:0.84rem;color:var(--jk-ink);display:block;margin-bottom:6px;">核定参考套餐摘要：</strong>
+      <ul style="margin:0;padding-left:18px;font-size:0.82rem;color:var(--jk-ink-body);">
+        {plans.map((pl) => (
+          <li>{pl.name} — ¥{pl.price}（{pl.dataGb}GB / {pl.dataPeriod === 'annual_total' ? '整年总量' : pl.dataPeriod === 'lifetime_quota' ? '不限时' : '按月重置'}）</li>
+        ))}
+      </ul>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+      <a
+        href={provider.affiliateUrl}
+        target="_blank"
+        rel="sponsored noopener noreferrer"
+        class="jk-btn jk-btn-primary"
+      >
+        确认并打开 {provider.name} 官网 ↗
+      </a>
+      <a href={`/vault/${provider.id}/`} class="jk-btn">返回规格档案页</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const btn = document.getElementById('jkCopyCodeBtn');
+    btn?.addEventListener('click', async () => {
+      const code = btn.getAttribute('data-code') || '';
+      try {
+        await navigator.clipboard.writeText(code);
+        btn.textContent = `已复制：${code}`;
+      } catch {
+        btn.textContent = `请手动复制：${code}`;
+      }
+    });
+  })();
+</script>

@@ -1,0 +1,102 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DiagramSvg from '@/components/DiagramSvg.astro';
+import { KNOWLEDGE_DOMAINS } from '@/lib/clusters';
+import { getArticlesByDomain } from '@/lib/articles';
+import { getDiagramsByDomain } from '@/lib/diagrams';
+import { getFaqsByDomain } from '@/lib/faqs';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+export function getStaticPaths() {
+  return KNOWLEDGE_DOMAINS.map((dom) => ({
+    params: { domain: dom.slug },
+    props: { dom },
+  }));
+}
+
+const { dom } = Astro.props;
+const articles = getArticlesByDomain(dom.code);
+const diagrams = getDiagramsByDomain(dom.code);
+const faqs = getFaqsByDomain(dom.code);
+
+const seo = {
+  title: `${dom.code} ${dom.name} — 专题文库与工程图鉴`,
+  description: dom.description,
+  path: dom.hubPath,
+  schemas: [
+    buildBreadcrumbSchema([
+      { name: '首页', path: '/' },
+      { name: '技术文库', path: '/kb/' },
+      { name: dom.name, path: dom.hubPath },
+    ]),
+  ],
+};
+---
+
+<BaseLayout seo={seo}>
+  <nav aria-label="面包屑导航" style="font-size:0.82rem;color:var(--jk-ink-muted);margin-bottom:12px;">
+    <a href="/">首页</a> / <a href="/kb/">技术文库</a> / <strong>{dom.code} · {dom.name}</strong>
+  </nav>
+
+  <section class="jk-panel jk-panel-pad" style="border-top:4px solid var(--jk-cobalt);">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
+      <span class="jk-sec-code">{dom.code} DOMAIN HUB</span>
+      <span class="jk-pill jk-pill-verdigris">收录 {articles.length} 篇文章</span>
+      <span class="jk-pill jk-pill-cobalt">{diagrams.length} 张专属技术图示</span>
+      <span class="jk-pill jk-pill-neutral">{faqs.length} 条域内 FAQ</span>
+    </div>
+    <h1 style="margin:0 0 8px;font-size:1.55rem;color:var(--jk-ink);">{dom.name}</h1>
+    <p style="margin:0;color:var(--jk-ink-body);">{dom.description}</p>
+  </section>
+
+  {diagrams.length > 0 && (
+    <section class="jk-sec">
+      <div class="jk-sec-head">
+        <h2 class="jk-sec-title">本域核心架构图示（{diagrams.length} 张）</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:14px;">
+        {diagrams.map((d) => (
+          <DiagramSvg diagramId={d.id} />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="jk-sec">
+    <div class="jk-sec-head">
+      <h2 class="jk-sec-title">专题文章索引（{articles.length} 篇）</h2>
+    </div>
+    <div class="jk-panel">
+      {articles.map((art) => (
+        <a href={`/articles/${art.slug}/`} class="jk-domain-row">
+          <span class="jk-domain-badge">{art.id}</span>
+          <div>
+            <div style="font-weight:700;font-size:0.95rem;color:var(--jk-ink);">{art.title}</div>
+            <div style="font-size:0.8rem;color:var(--jk-ink-muted);margin-top:2px;">{art.summary}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+            <span class="jk-pill jk-pill-cobalt">{art.articleType}</span>
+            <span class="jk-mono" style="font-size:0.74rem;color:var(--jk-ink-muted);">{art.priority} · {art.readingMinutes} 分钟</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  {faqs.length > 0 && (
+    <section class="jk-sec">
+      <div class="jk-sec-head">
+        <h2 class="jk-sec-title">相关高频问答（前 15 条）</h2>
+        <a href="/faq/" style="font-size:0.84rem;font-weight:700;">查看全站问答库 →</a>
+      </div>
+      <div class="jk-panel">
+        {faqs.slice(0, 15).map((f) => (
+          <div style="padding:12px 16px;border-bottom:1px solid var(--jk-border);">
+            <strong style="display:block;color:var(--jk-ink);font-size:0.92rem;">{f.question}</strong>
+            <p style="margin:4px 0 0;font-size:0.84rem;color:var(--jk-ink-body);">{f.answer}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+</BaseLayout>

@@ -1,0 +1,45 @@
+{
+  "name": "2027jichangku",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "2027机场库 (2027jichangku.homes) — 矿石档案库与全栈代理工程资料库，核心20家机场规格档案与250篇原创工程手册",
+  "scripts": {
+    "dev": "astro dev",
+    "prebuild": "node scripts/verify-core-data.mjs",
+    "build": "astro build",
+    "postbuild": "node scripts/indexnow-submit.mjs --if-ci",
+    "build:publish": "npm run build && npm run indexnow:submit",
+    "preview": "astro preview",
+    "astro": "astro",
+    "typecheck": "astro check && tsc --noEmit",
+    "data:import": "node scripts/import-core-data.mjs",
+    "verify:data": "node scripts/verify-core-data.mjs",
+    "verify:copy": "node scripts/check-copy-compliance.mjs",
+    "verify:seo": "node scripts/seo-dist-check.mjs",
+    "verify:links": "node scripts/link-integrity-check.mjs",
+    "verify:similarity": "node scripts/similarity-check.mjs",
+    "verify:security": "node scripts/security-audit.mjs",
+    "verify:diagrams": "node scripts/audit-diagrams.mjs",
+    "verify:articles": "node scripts/audit-articles.mjs",
+    "verify:indexnow": "node scripts/indexnow-verify.mjs",
+    "verify:all": "npm.cmd run verify:data && npm.cmd run verify:diagrams && npm.cmd run verify:articles && npm.cmd run typecheck && npm.cmd run build && npm.cmd run verify:copy && npm.cmd run verify:seo && npm.cmd run verify:links && npm.cmd run verify:similarity && npm.cmd run verify:security && npm.cmd run verify:indexnow",
+    "indexnow:submit": "node scripts/indexnow-submit.mjs"
+  },
+  "engines": {
+    "node": ">=22.23.4",
+    "npm": ">=9.6.5"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^5.8.2"
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
+  }
+}

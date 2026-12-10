@@ -1,0 +1,176 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getAllFaqs } from '@/lib/faqs';
+import { KNOWLEDGE_DOMAINS } from '@/lib/clusters';
+import { buildBreadcrumbSchema, buildFaqSchema } from '@/lib/seo';
+
+const faqs = getAllFaqs();
+
+const seo = {
+  title: `问答库 — ${faqs.length} 条结构化代理工程与算价 FAQ`,
+  description: `收录 ${faqs.length} 条独立验证的跨境代理、机场算价、Linux、OpenWrt、现代协议、AI 终端、DNS/IPv6 与排障实战问答，支持即时检索、域分类与折叠展开。`,
+  path: '/faq/',
+  schemas: [
+    buildBreadcrumbSchema([
+      { name: '首页', path: '/' },
+      { name: '问答库', path: '/faq/' },
+    ]),
+    buildFaqSchema(faqs),
+  ],
+};
+---
+
+<BaseLayout seo={seo}>
+  <div class="jk-sec-head">
+    <h1 class="jk-sec-title">
+      <span class="jk-sec-code">FAQ-{faqs.length}</span>
+      全站工程与算价结构化问答库
+    </h1>
+    <span class="jk-sec-sub">每条问答绑定明确工程专题或文章路径</span>
+  </div>
+
+  <div class="jk-panel jk-panel-pad" style="margin-bottom:18px;">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;">
+      <input
+        type="search"
+        id="jkFaqSearch"
+        class="jk-input"
+        style="flex:1;min-width:220px;max-width:420px;"
+        placeholder="检索 FAQ 关键词（如 AMM、TProxy、HomeProxy、Fake-IP、7890）..."
+        aria-label="检索结构化问答库"
+      />
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="jkFaqExpandAll" class="jk-btn" style="padding:7px 12px;font-size:0.8rem;">
+          全部展开
+        </button>
+        <button type="button" id="jkFaqCollapseAll" class="jk-btn" style="padding:7px 12px;font-size:0.8rem;">
+          全部收起
+        </button>
+      </div>
+      <span class="jk-mono" id="jkFaqCounter" style="font-size:0.8rem;color:var(--jk-ink-muted);">
+        显示 {faqs.length} / {faqs.length} 条
+      </span>
+    </div>
+    <div class="jk-chip-row" id="jkFaqChips" role="group" aria-label="按知识域筛选问答">
+      <button type="button" class="jk-chip is-active" data-domain="ALL">全部 ({faqs.length})</button>
+      {KNOWLEDGE_DOMAINS.map((dom) => {
+        const cnt = faqs.filter((f) => f.domainCode === dom.code).length;
+        return (
+          <button type="button" class="jk-chip" data-domain={dom.code}>
+            {dom.code} · {dom.shortName} ({cnt})
+          </button>
+        );
+      })}
+    </div>
+  </div>
+
+  <div class="jk-panel" id="jkFaqList">
+    {faqs.map((f) => (
+      <article
+        id={f.id}
+        class="jk-faq-item"
+        data-domain={f.domainCode}
+        data-search={`${f.id} ${f.question} ${f.answer} ${f.category} ${f.relatedLabel}`.toLowerCase()}
+      >
+        <button
+          type="button"
+          class="jk-faq-toggle"
+          aria-expanded="true"
+          aria-controls={`jk-faq-body-${f.id}`}
+        >
+          <span class="jk-faq-qwrap">
+            <span class="jk-mono" style="color:var(--jk-cobalt-deep);margin-right:6px;">{f.id}</span>
+            <span class="jk-faq-qtext">{f.question}</span>
+          </span>
+          <span class="jk-faq-meta">
+            <span class="jk-pill jk-pill-neutral">{f.domainCode} · {f.category}</span>
+            <span class="jk-faq-arrow jk-mono">收起 ▲</span>
+          </span>
+        </button>
+        <div id={`jk-faq-body-${f.id}`} class="jk-faq-body">
+          <p style="margin:6px 0 8px;font-size:0.87rem;color:var(--jk-ink-body);">{f.answer}</p>
+          <a href={f.relatedHref} style="font-size:0.81rem;font-weight:700;">关联教程：{f.relatedLabel} →</a>
+        </div>
+      </article>
+    ))}
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const searchEl = document.getElementById('jkFaqSearch');
+    const chips = document.querySelectorAll('#jkFaqChips [data-domain]');
+    const items = document.querySelectorAll('.jk-faq-item');
+    const counter = document.getElementById('jkFaqCounter');
+    const expandAllBtn = document.getElementById('jkFaqExpandAll');
+    const collapseAllBtn = document.getElementById('jkFaqCollapseAll');
+    let activeDom = 'ALL';
+
+    function setItemExpanded(itemEl, expanded) {
+      const btn = itemEl.querySelector('.jk-faq-toggle');
+      const body = itemEl.querySelector('.jk-faq-body');
+      const arrow = itemEl.querySelector('.jk-faq-arrow');
+      if (btn) btn.setAttribute('aria-expanded', String(expanded));
+      if (body) body.hidden = !expanded;
+      if (arrow) arrow.textContent = expanded ? '收起 ▲' : '展开 ▼';
+    }
+
+    items.forEach((item) => {
+      const btn = item.querySelector('.jk-faq-toggle');
+      btn?.addEventListener('click', () => {
+        const cur = btn.getAttribute('aria-expanded') !== 'false';
+        setItemExpanded(item, !cur);
+      });
+    });
+
+    expandAllBtn?.addEventListener('click', () => {
+      items.forEach((item) => {
+        if (item.style.display !== 'none') setItemExpanded(item, true);
+      });
+    });
+
+    collapseAllBtn?.addEventListener('click', () => {
+      items.forEach((item) => {
+        if (item.style.display !== 'none') setItemExpanded(item, false);
+      });
+    });
+
+    function filterFaqs() {
+      const q = (searchEl?.value || '').trim().toLowerCase();
+      let shown = 0;
+      items.forEach((el) => {
+        const domOk = activeDom === 'ALL' || el.getAttribute('data-domain') === activeDom;
+        const textOk = !q || (el.getAttribute('data-search') || '').includes(q);
+        const vis = domOk && textOk;
+        el.style.display = vis ? 'block' : 'none';
+        if (vis) shown++;
+      });
+      if (counter) counter.textContent = `显示 ${shown} / ${items.length} 条`;
+    }
+
+    chips.forEach((c) => {
+      c.addEventListener('click', () => {
+        activeDom = c.getAttribute('data-domain') || 'ALL';
+        chips.forEach((b) => b.classList.toggle('is-active', b === c));
+        filterFaqs();
+      });
+    });
+
+    searchEl?.addEventListener('input', filterFaqs);
+
+    const params = new URLSearchParams(window.location.search);
+    const qParam = params.get('q');
+    const domParam = params.get('domain');
+    if (domParam) {
+      const targetChip = Array.from(chips).find((c) => c.getAttribute('data-domain') === domParam.toUpperCase());
+      if (targetChip) {
+        activeDom = targetChip.getAttribute('data-domain') || 'ALL';
+        chips.forEach((b) => b.classList.toggle('is-active', b === targetChip));
+      }
+    }
+    if (searchEl && qParam) {
+      searchEl.value = qParam;
+    }
+    if (qParam || domParam) filterFaqs();
+  })();
+</script>

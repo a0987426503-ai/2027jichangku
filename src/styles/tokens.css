@@ -1,0 +1,65 @@
+/* ==========================================================================
+   2027机场库 (2027jichangku.homes) — 第四套原创设计令牌
+   视觉方向：矿石冷岩档案库 × 工程规格终端 (Archival Mineral Vault)
+   命名空间：--jk-* (100% 独立原创，零复用历史站点令牌)
+   ========================================================================== */
+
+:root {
+  /* 1. 档案画布与纸面层级 */
+  --jk-canvas: #F3F5F8;
+  --jk-surface: #FFFFFF;
+  --jk-surface-alt: #F8FAFC;
+  --jk-surface-tint: #EAEFF5;
+
+  /* 2. 深曜青墨档案索引轨 */
+  --jk-rail-bg: #0D1520;
+  --jk-rail-elev: #162233;
+  --jk-rail-border: #223147;
+  --jk-rail-ink: #E2E8F0;
+  --jk-rail-muted: #94A3B8;
+
+  /* 3. 矿石结构边线 */
+  --jk-border: #DCE2EC;
+  --jk-border-strong: #B8C4D4;
+
+  /* 4. 排印墨色阶（确保 WCAG AA 对比度） */
+  --jk-ink: #0F172A;
+  --jk-ink-body: #334155;
+  --jk-ink-muted: #475569;
+
+  /* 5. 主索引与功能语义色 */
+  --jk-cobalt: #1D4ED8;
+  --jk-cobalt-deep: #1E3A8A;
+  --jk-cobalt-soft: #EFF6FF;
+  --jk-cobalt-ring: #BFDBFE;
+
+  --jk-indigo: #4338CA;
+  --jk-indigo-soft: #EEF2FF;
+
+  --jk-verdigris: #0F766E;
+  --jk-verdigris-deep: #115E59;
+  --jk-verdigris-soft: #F0FDFA;
+  --jk-verdigris-ring: #99F6E4;
+
+  --jk-copper: #B45309;
+  --jk-copper-deep: #92400E;
+  --jk-copper-soft: #FFFBEB;
+  --jk-copper-ring: #FDE68A;
+
+  --jk-crimson: #B91C1C;
+  --jk-crimson-soft: #FEF2F2;
+  --jk-crimson-ring: #FECACA;
+
+  /* 6. 排印字体栈 */
+  --jk-font-sans: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --jk-font-mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* 7. 尺寸与几何规范 */
+  --jk-topbar-h: 60px;
+  --jk-rail-w: 256px;
+  --jk-radius-xs: 3px;
+  --jk-radius-sm: 6px;
+  --jk-radius-md: 10px;
+  --jk-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --jk-shadow-md: 0 10px 26px rgba(15, 23, 42, 0.08);
+}

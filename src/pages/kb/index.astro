@@ -1,0 +1,90 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import KnowledgeGraph from '@/components/KnowledgeGraph.astro';
+import { KNOWLEDGE_DOMAINS } from '@/lib/clusters';
+import { getAllArticles, getArticlesByDomain } from '@/lib/articles';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+const articles = getAllArticles();
+
+const seo = {
+  title: '技术文库总索引 — 8 大工程知识域与 250 篇深度手册',
+  description: '覆盖核心机场精算、Linux 内核代理、OpenWrt 软路由、现代传输协议、BGP 专线路由、AI 开发代理、DNS/IPv6 与抓包排障的完整技术文库。',
+  path: '/kb/',
+  schemas: [
+    buildBreadcrumbSchema([
+      { name: '首页', path: '/' },
+      { name: '技术文库', path: '/kb/' },
+    ]),
+  ],
+};
+---
+
+<BaseLayout seo={seo}>
+  <div class="jk-sec-head">
+    <h1 class="jk-sec-title">
+      <span class="jk-sec-code">KB-INDEX</span>
+      全站工程技术文库总目录（当前收录 {articles.length} 篇）
+    </h1>
+    <a href="/articles/" style="font-size:0.86rem;font-weight:700;">浏览全部 250 篇文章筛选目录 →</a>
+  </div>
+
+  <KnowledgeGraph />
+
+  <div class="jk-panel" style="margin-bottom:24px;">
+    {KNOWLEDGE_DOMAINS.map((dom) => {
+      const list = getArticlesByDomain(dom.code);
+      return (
+        <a href={dom.hubPath} class="jk-domain-row">
+          <span class="jk-domain-badge">{dom.code}</span>
+          <div>
+            <div style="font-weight:800;font-size:1rem;color:var(--jk-ink);">{dom.name}</div>
+            <div style="font-size:0.82rem;color:var(--jk-ink-muted);margin:3px 0 6px;">{dom.description}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              {dom.focusKeywords.map((kw) => (
+                <span class="jk-pill jk-pill-neutral">{kw}</span>
+              ))}
+            </div>
+          </div>
+          <div class="jk-mono" style="text-align:right;">
+            <strong style="color:var(--jk-cobalt-deep);">{list.length} 篇已上线</strong>
+            <div style="font-size:0.74rem;color:var(--jk-ink-muted);">规划 {dom.plannedCount} 篇 · {dom.diagramCount} 图</div>
+          </div>
+        </a>
+      );
+    })}
+  </div>
+
+  <section class="jk-sec">
+    <div class="jk-sec-head">
+      <h2 class="jk-sec-title">已收录全文条目列表（{articles.length}）</h2>
+    </div>
+    <div class="jk-scroll-box">
+      <table class="jk-table">
+        <thead>
+          <tr>
+            <th>编号</th>
+            <th>知识域</th>
+            <th>类型</th>
+            <th>文章标题与核心意图</th>
+            <th>目标关键词</th>
+          </tr>
+        </thead>
+        <tbody>
+          {articles.map((art) => (
+            <tr>
+              <td class="jk-mono"><strong>{art.id}</strong></td>
+              <td class="jk-mono"><a href={art.hubPath}>{art.domainCode}</a></td>
+              <td><span class="jk-pill jk-pill-cobalt">{art.articleType}</span></td>
+              <td>
+                <a href={`/articles/${art.slug}/`} style="font-weight:700;color:var(--jk-ink);">{art.title}</a>
+                <div style="font-size:0.78rem;color:var(--jk-ink-muted);">{art.searchIntent}</div>
+              </td>
+              <td class="jk-mono" style="font-size:0.78rem;">{art.primaryKeyword}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>

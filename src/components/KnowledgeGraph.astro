@@ -1,0 +1,115 @@
+---
+import { KNOWLEDGE_DOMAINS } from '@/lib/clusters';
+
+const couplings = [
+  { from: 'D1', to: 'D5', label: '专线架构 (IEPL/IPLC) 与成本梯度联动' },
+  { from: 'D1', to: 'D4', label: '协议栈兼容性与 1× 倍率扣减规则' },
+  { from: 'D2', to: 'D7', label: 'Linux systemd-resolved / TProxy DNS 解耦' },
+  { from: 'D3', to: 'D7', label: 'OpenWrt dnsmasq / IPv6 PD 防泄漏' },
+  { from: 'D4', to: 'D5', label: 'QUIC/VLESS 传输与 BGP/MTR 路径诊断' },
+  { from: 'D6', to: 'D5', label: 'AI 研发出口区域粘性与策略路由收敛' },
+  { from: 'D6', to: 'D2', label: 'Docker BuildKit / WSL2 / cgroup 环境隔离' },
+  { from: 'D8', to: 'D7', label: 'tcpdump / curl 分段诊断 DNS 与 TLS 瓶颈' },
+];
+---
+
+<section class="jk-panel jk-panel-pad" style="margin-bottom:24px;border-top:4px solid var(--jk-verdigris);">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;">
+    <h2 style="margin:0;font-size:1.15rem;color:var(--jk-ink);">工程知识图谱与跨域耦合拓扑（D1–D8）</h2>
+    <span class="jk-mono" style="font-size:0.78rem;color:var(--jk-ink-muted);">点击图谱节点高亮跨域内链关系与对应专题入口</span>
+  </div>
+
+  <div class="jk-svg-frame" style="margin:0 0 12px;">
+    <svg viewBox="0 0 860 270" role="img" aria-label="2027机场库八大工程知识域耦合拓扑图">
+      <rect width="860" height="270" fill="#0D1520" rx="6" />
+      <!-- Coupling Edges -->
+      <line x1="115" y1="70" x2="295" y2="70" stroke="#38BDF8" stroke-width="1.8" stroke-dasharray="4 3" />
+      <line x1="115" y1="70" x2="295" y2="195" stroke="#14B8A6" stroke-width="1.8" stroke-dasharray="4 3" />
+      <line x1="295" y1="70" x2="485" y2="70" stroke="#60A5FA" stroke-width="2" />
+      <line x1="295" y1="195" x2="485" y2="195" stroke="#60A5FA" stroke-width="2" />
+      <line x1="485" y1="70" x2="675" y2="70" stroke="#F59E0B" stroke-width="2" />
+      <line x1="485" y1="195" x2="675" y2="70" stroke="#F59E0B" stroke-width="1.8" stroke-dasharray="4 3" />
+      <line x1="295" y1="70" x2="675" y2="195" stroke="#94A3B8" stroke-width="1.6" />
+      <line x1="485" y1="70" x2="485" y2="195" stroke="#14B8A6" stroke-width="2" />
+      <line x1="675" y1="70" x2="675" y2="195" stroke="#F87171" stroke-width="2" />
+
+      <!-- Row 1 Nodes: D1, D5, D6, D7 -->
+      <g class="jk-kg-node" data-kg="D1" style="cursor:pointer;">
+        <rect x="35" y="42" width="160" height="56" rx="6" fill="#0F292E" stroke="#14B8A6" stroke-width="2" />
+        <text x="115" y="66" text-anchor="middle" font-size="13" font-weight="800" fill="#5EEAD4">D1 · 成本精算档案</text>
+        <text x="115" y="84" text-anchor="middle" font-size="10" fill="#CBD5E1">32 篇 · 20家/61档</text>
+      </g>
+      <g class="jk-kg-node" data-kg="D5" style="cursor:pointer;">
+        <rect x="215" y="42" width="160" height="56" rx="6" fill="#172554" stroke="#3B82F6" stroke-width="2" />
+        <text x="295" y="66" text-anchor="middle" font-size="13" font-weight="800" fill="#93C5FD">D5 · 路由与 BGP</text>
+        <text x="295" y="84" text-anchor="middle" font-size="10" fill="#CBD5E1">28 篇 · IEPL/IPLC/MTR</text>
+      </g>
+      <g class="jk-kg-node" data-kg="D6" style="cursor:pointer;">
+        <rect x="405" y="42" width="160" height="56" rx="6" fill="#1E293B" stroke="#60A5FA" stroke-width="2" />
+        <text x="485" y="66" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">D6 · AI 开发代理</text>
+        <text x="485" y="84" text-anchor="middle" font-size="10" fill="#CBD5E1">34 篇 · Claude/MCP/Docker</text>
+      </g>
+      <g class="jk-kg-node" data-kg="D7" style="cursor:pointer;">
+        <rect x="595" y="42" width="160" height="56" rx="6" fill="#2A1D0E" stroke="#F59E0B" stroke-width="2" />
+        <text x="675" y="66" text-anchor="middle" font-size="13" font-weight="800" fill="#FDE68A">D7 · DNS 与 IPv6</text>
+        <text x="675" y="84" text-anchor="middle" font-size="10" fill="#CBD5E1">28 篇 · Fake-IP/防泄漏</text>
+      </g>
+
+      <!-- Row 2 Nodes: D4, D2, D3, D8 -->
+      <g class="jk-kg-node" data-kg="D4" style="cursor:pointer;">
+        <rect x="215" y="167" width="160" height="56" rx="6" fill="#1E1B4B" stroke="#818CF8" stroke-width="2" />
+        <text x="295" y="191" text-anchor="middle" font-size="13" font-weight="800" fill="#C7D2FE">D4 · 现代传输协议</text>
+        <text x="295" y="209" text-anchor="middle" font-size="10" fill="#CBD5E1">36 篇 · XHTTP/Reality/Hy2</text>
+      </g>
+      <g class="jk-kg-node" data-kg="D2" style="cursor:pointer;">
+        <rect x="405" y="167" width="160" height="56" rx="6" fill="#172554" stroke="#38BDF8" stroke-width="2" />
+        <text x="485" y="191" text-anchor="middle" font-size="13" font-weight="800" fill="#7DD3FC">D2 · Linux 内核网关</text>
+        <text x="485" y="209" text-anchor="middle" font-size="10" fill="#CBD5E1">34 篇 · nftables/cgroup</text>
+      </g>
+      <g class="jk-kg-node" data-kg="D3" style="cursor:pointer;">
+        <rect x="35" y="167" width="160" height="56" rx="6" fill="#162233" stroke="#38BDF8" stroke-width="2" />
+        <text x="115" y="191" text-anchor="middle" font-size="13" font-weight="800" fill="#93C5FD">D3 · OpenWrt 软路由</text>
+        <text x="115" y="209" text-anchor="middle" font-size="10" fill="#CBD5E1">32 篇 · HomeProxy/mwan3</text>
+      </g>
+      <g class="jk-kg-node" data-kg="D8" style="cursor:pointer;">
+        <rect x="595" y="167" width="160" height="56" rx="6" fill="#3B1219" stroke="#F87171" stroke-width="2" />
+        <text x="675" y="191" text-anchor="middle" font-size="13" font-weight="800" fill="#FECACA">D8 · 抓包排障矩阵</text>
+        <text x="675" y="209" text-anchor="middle" font-size="10" fill="#CBD5E1">26 篇 · curl/tcpdump</text>
+      </g>
+      <line x1="195" y1="195" x2="215" y2="195" stroke="#38BDF8" stroke-width="1.8" />
+    </svg>
+  </div>
+
+  <div id="jkKgInspector" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;background:var(--jk-surface-alt);border:1px solid var(--jk-border);border-radius:var(--jk-radius-sm);">
+    <div>
+      <strong id="jkKgTitle" style="color:var(--jk-ink);font-size:0.95rem;">D1 · 核心机场档案与成本精算（32 篇）</strong>
+      <div id="jkKgDesc" style="font-size:0.82rem;color:var(--jk-ink-body);margin-top:2px;">
+        关联路径：D1 ↔ D5 专线架构与成本梯度联动 · D1 ↔ D4 协议栈兼容性与 1× 倍率扣减规则
+      </div>
+    </div>
+    <a id="jkKgLink" href="/kb/pricing-vault/" class="jk-btn jk-btn-primary" style="padding:6px 12px;font-size:0.82rem;">进入专题枢纽 →</a>
+  </div>
+</section>
+
+<script is:inline define:vars={{ KNOWLEDGE_DOMAINS, couplings }}>
+  (() => {
+    const nodes = document.querySelectorAll('.jk-kg-node');
+    const titleEl = document.getElementById('jkKgTitle');
+    const descEl = document.getElementById('jkKgDesc');
+    const linkEl = document.getElementById('jkKgLink');
+    nodes.forEach((n) => {
+      n.addEventListener('click', () => {
+        const code = n.getAttribute('data-kg');
+        const dom = KNOWLEDGE_DOMAINS.find((d) => d.code === code);
+        if (!dom) return;
+        const rels = couplings
+          .filter((c) => c.from === code || c.to === code)
+          .map((c) => `${c.from}↔${c.to}: ${c.label}`)
+          .join(' | ');
+        if (titleEl) titleEl.textContent = `${dom.code} · ${dom.name}（${dom.plannedCount} 篇）`;
+        if (descEl) descEl.textContent = rels || dom.description;
+        if (linkEl) linkEl.setAttribute('href', dom.hubPath);
+      });
+    });
+  })();
+</script>

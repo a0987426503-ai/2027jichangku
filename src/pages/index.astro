@@ -1,0 +1,237 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import VaultExplorer from '@/components/VaultExplorer.astro';
+import CouponStatusPill from '@/components/CouponStatusPill.astro';
+import DiagramSvg from '@/components/DiagramSvg.astro';
+import {
+  computePlanMetrics,
+  getAllCoupons,
+  getAllPlans,
+  getCoreProviders,
+  getPlansForBrand,
+} from '@/lib/core-guard';
+import { KNOWLEDGE_DOMAINS } from '@/lib/clusters';
+import { getAllArticles } from '@/lib/articles';
+import { getAllFaqs } from '@/lib/faqs';
+import { DIAGRAMS } from '@/lib/diagrams';
+import { buildBreadcrumbSchema, buildFaqSchema } from '@/lib/seo';
+
+const providers = getCoreProviders();
+const plans = getAllPlans();
+const coupons = getAllCoupons();
+const articles = getAllArticles();
+const faqs = getAllFaqs();
+
+const flagship = providers[0]!;
+const flagshipPlans = getPlansForBrand('huanqiuti');
+const shanyuePlans = getPlansForBrand('shanyue');
+const guangsuyunCoupon = coupons.find((c) => c.brandId === 'guangsuyun')!;
+const annualTotalPlans = plans.filter((p) => p.dataPeriod === 'annual_total');
+
+const featuredDiagrams = ['JK-SVG-02', 'JK-SVG-05', 'JK-SVG-15', 'JK-SVG-25'];
+
+const seo = {
+  title: '2027机场库 — 20家核心机场规格档案与全栈代理工程资料库',
+  description:
+    '2027机场库 (2027jichangku.homes) 收录经 SHA-256 锁定的20家核心机场品牌、61款核定套餐与优惠码台账，并覆盖 Linux、OpenWrt、现代协议与 AI 开发代理工程手册。',
+  path: '/',
+  schemas: [
+    buildBreadcrumbSchema([{ name: '首页档案台', path: '/' }]),
+    buildFaqSchema(faqs.slice(0, 12)),
+  ],
+};
+---
+
+<BaseLayout seo={seo} showQuickAnchors={true}>
+  <!-- #01 档案指令台首屏（非对称双栏，非四宫格统计） -->
+  <section id="sec-masthead" class="jk-masthead">
+    <div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <span class="jk-pill jk-pill-verdigris">ARCHIVE LOCK · 2027JICHANGKU.HOMES</span>
+        <span class="jk-pill jk-pill-cobalt">非对称档案工作台</span>
+      </div>
+      <h1 class="jk-h1">2027机场库：可核验的 20 家核心机场档案与全栈代理工程终端</h1>
+      <p class="jk-lead">
+        拒绝空洞榜单与虚构测速数值。本站通过 SHA-256 数据锁固定 20 家核心品牌与 61 款套餐周期口径，提供即时单 GB 倍率算价、优惠码三态核验台账，以及深度覆盖 Linux、OpenWrt、现代传输协议与 AI 开发代理链的工程手册。
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <a href="/vault/" class="jk-btn jk-btn-primary">打开 20 家机场档案库</a>
+        <a href="/ledger/" class="jk-btn jk-btn-verdigris">单 GB 算价与优惠台账</a>
+        <a href="/kb/" class="jk-btn">浏览 8 大技术文库</a>
+      </div>
+      <div class="jk-manifest-strip" aria-label="档案库实时清单指标">
+        <span class="jk-manifest-item">核心品牌：<b>20</b> 家（#1 环球梯固定）</span>
+        <span class="jk-manifest-item">官方套餐：<b>{plans.length}</b> 款</span>
+        <span class="jk-manifest-item">工程文章：<b>{articles.length}</b> 篇</span>
+        <span class="jk-manifest-item">原理图示：<b>{DIAGRAMS.length}</b> 张</span>
+        <span class="jk-manifest-item">结构问答：<b>{faqs.length}</b> 条</span>
+      </div>
+    </div>
+
+    <aside class="jk-flagship-box" aria-label="一号基准档案与四档实录">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+          <span class="jk-sec-code">#01 基准锚点</span>
+          <span class="jk-pill jk-pill-verdigris">成立于 {flagship.launchedYear}</span>
+        </div>
+        <h2 style="margin:0 0 4px;font-size:1.15rem;color:var(--jk-ink);">
+          {flagship.name}（{flagship.id}）· {flagship.lineTypeRaw}
+        </h2>
+        <p style="margin:0 0 8px;font-size:0.82rem;color:var(--jk-ink-body);">
+          {flagship.plansSummary}
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+          {flagshipPlans.map((pl) => {
+            const m = computePlanMetrics(pl, 1);
+            return (
+              <span class="jk-manifest-item">
+                {pl.name}: <b>¥{pl.price}</b> (¥{m.unitPricePerGb}/GB)
+              </span>
+            );
+          })}
+        </div>
+      </div>
+
+      <div style="border-top:1px dashed var(--jk-border-strong);padding-top:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <strong style="font-size:0.84rem;color:var(--jk-ink);">#7 闪跃 (shanyue) · 官方截图 4 档 1× IPLC</strong>
+          <a href="/vault/shanyue/" style="font-size:0.78rem;font-weight:700;">详情 →</a>
+        </div>
+        <div class="jk-mono" style="font-size:0.75rem;color:var(--jk-ink-muted);">
+          {shanyuePlans.map((s) => `${s.name} ¥${s.price}`).join(' · ')}
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- #02 主从联动 20 家核心品牌档案浏览器 -->
+  <section id="sec-vault" class="jk-sec">
+    <div class="jk-sec-head">
+      <h2 class="jk-sec-title">
+        <span class="jk-sec-code">VAULT-20</span>
+        核心 20 家机场主从规格浏览器（锁定 1–20 原始序）
+      </h2>
+      <span class="jk-sec-sub">左侧点击切换品牌，右侧即时切换 1× / 2× 倍率核算单 GB 真实成本</span>
+    </div>
+    <VaultExplorer />
+  </section>
+
+  <!-- #03 & #04 非对称 70/30：八大工程目录列表 vs 优惠码与周期风控台账 -->
+  <section id="sec-kb" class="jk-sec">
+    <div class="jk-asymmetric-grid">
+      <div>
+        <div class="jk-sec-head">
+          <h2 class="jk-sec-title">
+            <span class="jk-sec-code">KB-8</span>
+            八大工程技术知识域索引
+          </h2>
+          <a href="/kb/" style="font-size:0.84rem;font-weight:700;">全量索引目录 →</a>
+        </div>
+        <div class="jk-panel">
+          {KNOWLEDGE_DOMAINS.map((dom) => (
+            <a href={dom.hubPath} class="jk-domain-row">
+              <span class="jk-domain-badge">{dom.code}</span>
+              <div>
+                <div style="font-weight:800;font-size:0.96rem;color:var(--jk-ink);">{dom.name}</div>
+                <div style="font-size:0.81rem;color:var(--jk-ink-muted);margin-top:2px;">{dom.description}</div>
+              </div>
+              <div class="jk-mono" style="text-align:right;font-size:0.78rem;color:var(--jk-cobalt-deep);font-weight:700;">
+                <div>{dom.plannedCount} 篇规划</div>
+                <div style="color:var(--jk-ink-muted);font-weight:400;">{dom.diagramCount} 张 SVG</div>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <aside id="sec-ledger">
+        <div class="jk-sec-head">
+          <h2 class="jk-sec-title">
+            <span class="jk-sec-code">AUDIT</span>
+            优惠核验与周期风险台账
+          </h2>
+        </div>
+
+        <div class="jk-panel jk-panel-pad" style="margin-bottom:14px;border-left:4px solid var(--jk-copper);">
+          <div style="font-size:0.76rem;font-family:var(--jk-font-mono);color:var(--jk-copper-deep);font-weight:800;">
+            COUPON VERIFICATION LOCK
+          </div>
+          <h3 style="margin:4px 0 6px;font-size:1rem;color:var(--jk-ink);">
+            #09 光速云优惠码：{guangsuyunCoupon.discountCode}
+          </h3>
+          <div style="margin-bottom:8px;">
+            <CouponStatusPill
+              code={guangsuyunCoupon.discountCode}
+              status={guangsuyunCoupon.verificationStatus}
+              benefit={guangsuyunCoupon.discountBenefit}
+            />
+          </div>
+          <p style="margin:0 0 8px;font-size:0.82rem;color:var(--jk-ink-body);">
+            状态：<strong>{guangsuyunCoupon.statusLabel}</strong>（{guangsuyunCoupon.discountBenefit}）。尚未在结账页实测前，页面严格保持待核销提示，不将其提前算作无条件折后价。
+          </p>
+          <a href="/ledger/#coupons" style="font-size:0.82rem;font-weight:700;">查看全部 20 家优惠码三态台账 →</a>
+        </div>
+
+        <div class="jk-panel jk-panel-pad" style="border-left:4px solid var(--jk-crimson);">
+          <div style="font-size:0.76rem;font-family:var(--jk-font-mono);color:var(--jk-crimson);font-weight:800;">
+            ANNUAL_TOTAL DATA GUARD
+          </div>
+          <h3 style="margin:4px 0 6px;font-size:1rem;color:var(--jk-ink);">
+            整年一次性总量警示（{annualTotalPlans.length} 款）
+          </h3>
+          <ul style="margin:0 0 8px;padding-left:18px;font-size:0.82rem;color:var(--jk-ink-body);">
+            {annualTotalPlans.map((ap) => {
+              const b = providers.find((x) => x.id === ap.brandId);
+              const m = computePlanMetrics(ap, 1);
+              return (
+                <li>
+                  <strong>{b?.name}</strong> {ap.name}（¥{ap.price}）：全年总量 70GB，均摊 <strong>{m.monthlyEffectiveGb} GB/月</strong>
+                </li>
+              );
+            })}
+          </ul>
+          <a href="/ledger/" style="font-size:0.82rem;font-weight:700;">进入 61 档完整算价账本 →</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- #05 原创技术图示精选预览 -->
+  <section id="sec-diagrams" class="jk-sec">
+    <div class="jk-sec-head">
+      <h2 class="jk-sec-title">
+        <span class="jk-sec-code">SVG-34</span>
+        独立绘图技术原理精选（非重复模板 · 全站共 {DIAGRAMS.length} 张）
+      </h2>
+      <a href="/diagrams/" style="font-size:0.84rem;font-weight:700;">查看全部 {DIAGRAMS.length} 张技术图示 →</a>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px;">
+      {featuredDiagrams.map((id) => (
+        <DiagramSvg diagramId={id} />
+      ))}
+    </div>
+  </section>
+
+  <!-- 核心 FAQ 快速入口 -->
+  <section class="jk-sec">
+    <div class="jk-sec-head">
+      <h2 class="jk-sec-title">
+        <span class="jk-sec-code">FAQ</span>
+        高频工程与算价问答抽样
+      </h2>
+      <a href="/faq/" style="font-size:0.84rem;font-weight:700;">检索全部 {faqs.length} 条问答 →</a>
+    </div>
+    <div class="jk-panel">
+      {faqs.slice(0, 6).map((f) => (
+        <div style="padding:14px 18px;border-bottom:1px solid var(--jk-border);">
+          <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;">
+            <strong style="font-size:0.94rem;color:var(--jk-ink);">{f.question}</strong>
+            <span class="jk-pill jk-pill-neutral">{f.category}</span>
+          </div>
+          <p style="margin:6px 0 6px;font-size:0.84rem;color:var(--jk-ink-body);">{f.answer}</p>
+          <a href={f.relatedHref} style="font-size:0.8rem;">延伸阅读：{f.relatedLabel} →</a>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

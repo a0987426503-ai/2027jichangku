@@ -1,0 +1,131 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { KNOWLEDGE_DOMAINS } from '@/lib/clusters';
+import { getAllArticles } from '@/lib/articles';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+const articles = getAllArticles();
+const articleTypes = Array.from(new Set(articles.map((a) => a.articleType)));
+
+const seo = {
+  title: `全部文章目录 — ${articles.length} 篇全栈代理工程与机场算价手册`,
+  description: `完整收录 2027机场库 D1–D8 八大知识域共 ${articles.length} 篇原创工程文章，涵盖机场算价、Linux TProxy、OpenWrt 旁路由、XHTTP/Reality/AnyTLS、BGP、AI 研发代理、DNS/IPv6 与抓包排障。`,
+  path: '/articles/',
+  schemas: [
+    buildBreadcrumbSchema([
+      { name: '首页', path: '/' },
+      { name: '技术文库', path: '/kb/' },
+      { name: '全部文章目录', path: '/articles/' },
+    ]),
+  ],
+};
+---
+
+<BaseLayout seo={seo}>
+  <nav aria-label="面包屑导航" style="font-size:0.82rem;color:var(--jk-ink-muted);margin-bottom:12px;">
+    <a href="/">首页</a> / <a href="/kb/">技术文库</a> / <strong>全部 {articles.length} 篇文章目录</strong>
+  </nav>
+
+  <div class="jk-sec-head">
+    <h1 class="jk-sec-title">
+      <span class="jk-sec-code">ART-250</span>
+      全站 {articles.length} 篇工程文章总目录
+    </h1>
+    <a href="/kb/" style="font-size:0.84rem;font-weight:700;">切换八大知识域图谱 →</a>
+  </div>
+
+  <div class="jk-panel jk-panel-pad" style="margin-bottom:18px;">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;">
+      <input
+        type="search"
+        id="jkArtSearch"
+        class="jk-input"
+        style="flex:1;min-width:220px;max-width:440px;"
+        placeholder="搜索文章编号、标题或关键词（如 nftables、HomeProxy、闪跃、AMM）..."
+        aria-label="过滤 250 篇技术文章"
+      />
+      <select id="jkArtTypeSel" class="jk-input" style="width:170px;" aria-label="按文章类型筛选">
+        <option value="ALL">全部文章类型</option>
+        {articleTypes.map((t) => (
+          <option value={t}>{t}</option>
+        ))}
+      </select>
+      <span class="jk-mono" id="jkArtCounter" style="font-size:0.8rem;color:var(--jk-ink-muted);">
+        显示 {articles.length} / {articles.length} 篇
+      </span>
+    </div>
+
+    <div class="jk-chip-row" id="jkArtDomainChips" role="group" aria-label="按知识域筛选文章">
+      <button type="button" class="jk-chip is-active" data-domain="ALL">全部 ({articles.length})</button>
+      {KNOWLEDGE_DOMAINS.map((dom) => {
+        const cnt = articles.filter((a) => a.domainCode === dom.code).length;
+        return (
+          <button type="button" class="jk-chip" data-domain={dom.code}>
+            {dom.code} · {dom.shortName} ({cnt})
+          </button>
+        );
+      })}
+    </div>
+  </div>
+
+  <div class="jk-panel" id="jkArtDirectory">
+    {articles.map((art) => (
+      <a
+        href={`/articles/${art.slug}/`}
+        class="jk-domain-row jk-art-item"
+        data-domain={art.domainCode}
+        data-type={art.articleType}
+        data-search={`${art.id} ${art.title} ${art.primaryKeyword} ${art.searchIntent} ${art.domainCode} ${art.domainName}`.toLowerCase()}
+      >
+        <span class="jk-domain-badge">{art.id}</span>
+        <div>
+          <div style="font-weight:700;font-size:0.95rem;color:var(--jk-ink);">{art.title}</div>
+          <div style="font-size:0.8rem;color:var(--jk-ink-muted);margin-top:2px;">
+            {art.domainCode} · {art.primaryKeyword} — {art.searchIntent}
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+          <span class="jk-pill jk-pill-cobalt">{art.articleType}</span>
+          <span class="jk-mono" style="font-size:0.74rem;color:var(--jk-ink-muted);">{art.priority} · {art.readingMinutes} 分钟</span>
+        </div>
+      </a>
+    ))}
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const searchEl = document.getElementById('jkArtSearch');
+    const typeSel = document.getElementById('jkArtTypeSel');
+    const chips = document.querySelectorAll('#jkArtDomainChips [data-domain]');
+    const items = document.querySelectorAll('.jk-art-item');
+    const counter = document.getElementById('jkArtCounter');
+    let activeDom = 'ALL';
+
+    function filterArticles() {
+      const q = (searchEl?.value || '').trim().toLowerCase();
+      const t = typeSel?.value || 'ALL';
+      let shown = 0;
+      items.forEach((el) => {
+        const domOk = activeDom === 'ALL' || el.getAttribute('data-domain') === activeDom;
+        const typeOk = t === 'ALL' || el.getAttribute('data-type') === t;
+        const textOk = !q || (el.getAttribute('data-search') || '').includes(q);
+        const vis = domOk && typeOk && textOk;
+        el.style.display = vis ? '' : 'none';
+        if (vis) shown++;
+      });
+      if (counter) counter.textContent = `显示 ${shown} / ${items.length} 篇`;
+    }
+
+    chips.forEach((c) => {
+      c.addEventListener('click', () => {
+        activeDom = c.getAttribute('data-domain') || 'ALL';
+        chips.forEach((b) => b.classList.toggle('is-active', b === c));
+        filterArticles();
+      });
+    });
+
+    searchEl?.addEventListener('input', filterArticles);
+    typeSel?.addEventListener('change', filterArticles);
+  })();
+</script>

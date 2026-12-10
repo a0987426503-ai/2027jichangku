@@ -1,0 +1,28 @@
+---
+import { getDiagramById } from '@/lib/diagrams';
+import { renderSvgPartA } from '@/lib/svg-renderers-a';
+import { renderSvgPartB } from '@/lib/svg-renderers-b';
+
+interface Props {
+  diagramId: string;
+  showCaption?: boolean;
+}
+
+const { diagramId, showCaption = true } = Astro.props;
+const meta = getDiagramById(diagramId);
+const svgHtml = renderSvgPartA(diagramId) ?? renderSvgPartB(diagramId);
+
+if (!meta || !svgHtml) {
+  throw new Error(`Missing bespoke SVG diagram implementation for ${diagramId}`);
+}
+---
+
+<figure class="jk-svg-frame" data-diagram-id={diagramId}>
+  <div set:html={svgHtml} />
+  {showCaption && (
+    <figcaption class="jk-svg-caption">
+      <span><strong>{meta.id}</strong> · {meta.title} — {meta.mechanismNote}</span>
+      <a href={`/articles/${meta.relatedArticleSlug}/`} style="white-space:nowrap;">关联深度手册 →</a>
+    </figcaption>
+  )}
+</figure>

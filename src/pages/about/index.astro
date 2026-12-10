@@ -1,0 +1,33 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE_DOMAIN, SITE_NAME } from '@/lib/nav';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+const seo = {
+  title: `关于 ${SITE_NAME}`,
+  description: `了解 ${SITE_NAME} (${SITE_DOMAIN}) 的技术定位、零虚构真实性承诺与静态工程架构。`,
+  path: '/about/',
+  schemas: [
+    buildBreadcrumbSchema([
+      { name: '首页', path: '/' },
+      { name: '关于本站', path: '/about/' },
+    ]),
+  ],
+};
+---
+
+<BaseLayout seo={seo}>
+  <div class="jk-sec-head">
+    <h1 class="jk-sec-title"><span class="jk-sec-code">ABOUT</span>关于 {SITE_NAME}（{SITE_DOMAIN}）</h1>
+  </div>
+  <div class="jk-panel jk-panel-pad jk-prose">
+    <p>
+      <strong>{SITE_NAME}</strong> 是面向工程开发者、网络管理员与进阶代理用户的静态规格档案馆。我们专注于解决行业内普遍存在的“口径混乱、优惠码失效不标、伪造测速图误导”与“Linux/OpenWrt/AI 工具链深度排障文档缺失”两大痛点。
+    </p>
+    <h2>技术栈与透明度准则</h2>
+    <ul>
+      <li>纯静态 Astro 7 + TypeScript + Zod v4 校验架构，无跟踪脚本，零后端隐私收集。</li>
+      <li>所有推广跳转统一经由 <code>/go/[brandId]/</code> 显式呈现，且严格加上 <code>noindex, nofollow</code> 与 <code>rel="sponsored noopener noreferrer"</code>。</li>
+    </ul>
+  </div>
+</BaseLayout>

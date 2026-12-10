@@ -1,0 +1,147 @@
+---
+import { computePlanMetrics, getAllPlans, getCoreProviders } from '@/lib/core-guard';
+
+const providers = getCoreProviders();
+const plans = getAllPlans();
+
+const brandSummaries = providers.map((p) => {
+  const bPlans = plans.filter((pl) => pl.brandId === p.id);
+  const primary = bPlans.find((pl) => pl.isPrimaryMonthly) || bPlans[0]!;
+  const m1 = computePlanMetrics(primary, 1);
+  const hasAnnual = bPlans.some((pl) => pl.period === 'year');
+  const hasLifetime = bPlans.some((pl) => pl.dataPeriod === 'lifetime_quota');
+  const hasAnnualTotal = bPlans.some((pl) => pl.dataPeriod === 'annual_total');
+  return {
+    id: p.id,
+    rank: p.rankReference,
+    name: p.name,
+    launchedYear: p.launchedYear,
+    lineTypeRaw: p.lineTypeRaw,
+    protocolsRaw: p.protocolsRaw,
+    minMonthlyPrice: p.minMonthlyPrice,
+    primaryName: primary.name,
+    primaryPrice: primary.price,
+    primaryDataGb: primary.dataGb,
+    primaryUnit1x: m1.unitPricePerGb,
+    plansCount: bPlans.length,
+    hasAnnual,
+    hasLifetime,
+    hasAnnualTotal,
+    discountCode: p.discountCode,
+    discountStatusLabel: p.discountStatusLabel,
+  };
+});
+
+const defaults = ['huanqiuti', 'shanyue', 'guangsuyun'];
+const initialRows = defaults.map((id) => brandSummaries.find((b) => b.id === id)!);
+---
+
+<section class="jk-panel jk-panel-pad" style="margin-bottom:24px;border-top:4px solid var(--jk-cobalt);">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px;">
+    <h2 style="margin:0;font-size:1.15rem;color:var(--jk-ink);">三栏并排品牌对比器（自由挑 3 家核心品牌横评）</h2>
+    <span class="jk-mono" style="font-size:0.78rem;color:var(--jk-ink-muted);">默认展示 #1 环球梯 / #7 闪跃 / #9 光速云</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px;">
+    {[0, 1, 2].map((slot) => (
+      <div>
+        <label for={`jkCmpSlot${slot}`} style="display:block;font-size:0.78rem;font-weight:700;margin-bottom:4px;">
+          对比席位 {slot + 1}
+        </label>
+        <select id={`jkCmpSlot${slot}`} class="jk-input jk-cmp-select" data-slot={slot}>
+          {brandSummaries.map((b) => (
+            <option value={b.id} selected={b.id === defaults[slot]}>
+              #{String(b.rank).padStart(2, '0')} {b.name} (¥{b.minMonthlyPrice}起)
+            </option>
+          ))}
+        </select>
+      </div>
+    ))}
+  </div>
+
+  <div class="jk-scroll-box">
+    <table class="jk-table" id="jkCmpTable">
+      <thead>
+        <tr>
+          <th>对比维度</th>
+          <th id="jkCmpHead0">#{initialRows[0]?.rank} {initialRows[0]?.name}</th>
+          <th id="jkCmpHead1">#{initialRows[1]?.rank} {initialRows[1]?.name}</th>
+          <th id="jkCmpHead2">#{initialRows[2]?.rank} {initialRows[2]?.name}</th>
+        </tr>
+      </thead>
+      <tbody id="jkCmpTbody">
+        <tr>
+          <td><strong>成立与架构</strong></td>
+          {initialRows.map((b) => <td class="jk-mono">{b.launchedYear} · {b.lineTypeRaw}</td>)}
+        </tr>
+        <tr>
+          <td><strong>传输协议</strong></td>
+          {initialRows.map((b) => <td class="jk-mono">{b.protocolsRaw}</td>)}
+        </tr>
+        <tr>
+          <td><strong>主推月付 (1×单GB)</strong></td>
+          {initialRows.map((b) => <td class="jk-mono">¥{b.primaryPrice} / {b.primaryDataGb}GB (¥{b.primaryUnit1x})</td>)}
+        </tr>
+        <tr>
+          <td><strong>周期结构</strong></td>
+          {initialRows.map((b) => (
+            <td>
+              共 {b.plansCount} 档 · {b.hasAnnual ? '含年付' : '无年付'} · {b.hasLifetime ? '含不限时包' : '无不限时包'}
+              {b.hasAnnualTotal ? ' · 含70GB整年总量' : ''}
+            </td>
+          ))}
+        </tr>
+        <tr>
+          <td><strong>优惠码与直达</strong></td>
+          {initialRows.map((b) => (
+            <td>
+              <strong class="jk-mono">{b.discountCode || '无固定码'}</strong>
+              <div style="font-size:0.74rem;color:var(--jk-ink-muted);">{b.discountStatusLabel}</div>
+              <a href={`/vault/${b.id}/`} style="font-size:0.78rem;font-weight:700;">档案详情 →</a>
+            </td>
+          ))}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script is:inline define:vars={{ brandSummaries }}>
+  (() => {
+    const selects = document.querySelectorAll('.jk-cmp-select');
+    const tbody = document.getElementById('jkCmpTbody');
+    if (!selects.length || !tbody) return;
+
+    function updateCmp() {
+      const picks = [...selects].map((s) => brandSummaries.find((b) => b.id === s.value) || brandSummaries[0]);
+      picks.forEach((b, idx) => {
+        const h = document.getElementById(`jkCmpHead${idx}`);
+        if (h) h.textContent = `#${b.rank} ${b.name}`;
+      });
+      tbody.innerHTML = `
+        <tr>
+          <td><strong>成立与架构</strong></td>
+          ${picks.map((b) => `<td class="jk-mono">${b.launchedYear} · ${b.lineTypeRaw}</td>`).join('')}
+        </tr>
+        <tr>
+          <td><strong>传输协议</strong></td>
+          ${picks.map((b) => `<td class="jk-mono">${b.protocolsRaw}</td>`).join('')}
+        </tr>
+        <tr>
+          <td><strong>主推月付 (1×单GB)</strong></td>
+          ${picks.map((b) => `<td class="jk-mono">¥${b.primaryPrice} / ${b.primaryDataGb}GB (¥${b.primaryUnit1x})</td>`).join('')}
+        </tr>
+        <tr>
+          <td><strong>周期结构</strong></td>
+          ${picks.map((b) => `<td>共 ${b.plansCount} 档 · ${b.hasAnnual ? '含年付' : '无年付'} · ${b.hasLifetime ? '含不限时包' : '无不限时包'}${b.hasAnnualTotal ? ' · 含70GB整年总量' : ''}</td>`).join('')}
+        </tr>
+        <tr>
+          <td><strong>优惠码与直达</strong></td>
+          ${picks.map((b) => `<td><strong class="jk-mono">${b.discountCode || '无固定码'}</strong><div style="font-size:0.74rem;color:var(--jk-ink-muted);">${b.discountStatusLabel}</div><a href="/vault/${b.id}/" style="font-size:0.78rem;font-weight:700;">档案详情 →</a></td>`).join('')}
+        </tr>
+      `;
+    }
+
+    selects.forEach((s) => s.addEventListener('change', updateCmp));
+  })();
+</script>

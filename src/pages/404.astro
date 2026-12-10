@@ -1,0 +1,26 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const seo = {
+  title: '404 · 未找到对应档案条目',
+  description: '您访问的档案地址不存在或已迁入新版目录，请通过离线搜索或核心通道继续浏览。',
+  path: '/404.html',
+  noindex: true,
+  nofollow: true,
+};
+---
+
+<BaseLayout seo={seo}>
+  <div class="jk-panel jk-panel-pad" style="max-width:620px;margin:30px auto;text-align:center;">
+    <span class="jk-sec-code" style="font-size:1rem;">HTTP 404</span>
+    <h1 style="margin:12px 0 8px;color:var(--jk-ink);">未在档案库中检索到此路径</h1>
+    <p style="color:var(--jk-ink-muted);margin-bottom:18px;">
+      请确认链接拼写，或直接前往核心 20 家机场库、八大技术文库与全站离线搜索终端。
+    </p>
+    <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+      <a href="/" class="jk-btn jk-btn-primary">返回首页档案台</a>
+      <a href="/vault/" class="jk-btn">查看 20 家机场库</a>
+      <a href="/search/" class="jk-btn">全站离线搜索</a>
+    </div>
+  </div>
+</BaseLayout>

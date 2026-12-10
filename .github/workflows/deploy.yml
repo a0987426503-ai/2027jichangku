@@ -1,0 +1,57 @@
+name: Build, Deploy & Notify IndexNow
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run verification & build static site
+        env:
+          CI: 'false'
+        run: |
+          npm run verify:data
+          npm run verify:diagrams
+          npm run verify:articles
+          npm run typecheck
+          npm run build
+          npm run verify:copy
+          npm run verify:seo
+          npm run verify:links
+          npm run verify:similarity
+          npm run verify:security
+          npm run verify:indexnow
+
+      - name: Deploy static dist to Cloudflare Pages (if configured)
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=2027jichangku-homes
+
+      - name: Submit sitemap URLs to IndexNow API
+        if: success()
+        env:
+          SITE_ORIGIN: https://2027jichangku.homes
+          INDEXNOW_KEY: fe78334c8164c6fb198abb3fa76fbfe2
+        run: node scripts/indexnow-submit.mjs

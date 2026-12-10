@@ -1,0 +1,84 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import VaultExplorer from '@/components/VaultExplorer.astro';
+import CouponStatusPill from '@/components/CouponStatusPill.astro';
+import { computePlanMetrics, getCoreProviders, getPrimaryMonthlyPlan } from '@/lib/core-guard';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+const providers = getCoreProviders();
+
+const seo = {
+  title: '核心 20 家机场档案库（1–20 固定排名与规格总表）',
+  description: '完整收录 2027机场库锁定的 20 家核心品牌、原始 1–20 排名、主推月付单 GB 折算、协议与优惠码核验状态。',
+  path: '/vault/',
+  schemas: [
+    buildBreadcrumbSchema([
+      { name: '首页', path: '/' },
+      { name: '机场库', path: '/vault/' },
+    ]),
+  ],
+};
+---
+
+<BaseLayout seo={seo}>
+  <div class="jk-sec-head">
+    <h1 class="jk-sec-title">
+      <span class="jk-sec-code">VAULT</span>
+      20 家核心机场完整档案库（原始 1–20 锁定序列）
+    </h1>
+    <span class="jk-sec-sub">环球梯固定第一 · 闪跃收录官网 4 档 1× IPLC · 严禁引入第三方同行品牌</span>
+  </div>
+
+  <VaultExplorer />
+
+  <section class="jk-sec">
+    <div class="jk-sec-head">
+      <h2 class="jk-sec-title">全量 20 家关键规格对照台账</h2>
+      <a href="/ledger/" class="jk-btn">前往 61 款套餐算价账本 →</a>
+    </div>
+    <div class="jk-scroll-box">
+      <table class="jk-table">
+        <thead>
+          <tr>
+            <th>排名</th>
+            <th>品牌</th>
+            <th>成立</th>
+            <th>线路架构</th>
+            <th>协议栈</th>
+            <th>最低月付</th>
+            <th>主力月付单GB (1×)</th>
+            <th>优惠码状态</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {providers.map((p) => {
+            const pm = getPrimaryMonthlyPlan(p.id);
+            const unit = pm ? computePlanMetrics(pm, 1).unitPricePerGb : null;
+            return (
+              <tr>
+                <td class="jk-mono"><strong>#{String(p.rankReference).padStart(2, '0')}</strong></td>
+                <td>
+                  <a href={`/vault/${p.id}/`} style="font-weight:800;color:var(--jk-ink);">{p.name}</a>
+                  <div class="jk-mono" style="font-size:0.72rem;color:var(--jk-ink-muted);">{p.id}</div>
+                </td>
+                <td class="jk-mono">{p.launchedYear}</td>
+                <td>{p.lineTypeRaw}</td>
+                <td class="jk-mono" style="font-size:0.78rem;">{p.protocols.join(' / ')}</td>
+                <td class="jk-mono"><strong>¥{p.minMonthlyPrice}</strong></td>
+                <td class="jk-mono">{unit ? `¥${unit}/GB` : '-'}</td>
+                <td>
+                  <CouponStatusPill code={p.discountCode} status={p.discountVerificationStatus} benefit={p.discountBenefit} />
+                </td>
+                <td style="white-space:nowrap;">
+                  <a href={`/vault/${p.id}/`} class="jk-btn" style="padding:4px 8px;font-size:0.76rem;">档案</a>
+                  <a href={`/go/${p.id}/`} class="jk-btn jk-btn-primary" style="padding:4px 8px;font-size:0.76rem;" rel="nofollow">直达</a>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>

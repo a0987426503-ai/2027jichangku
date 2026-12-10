@@ -1,0 +1,70 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DiagramSvg from '@/components/DiagramSvg.astro';
+import { DIAGRAMS } from '@/lib/diagrams';
+import { KNOWLEDGE_DOMAINS } from '@/lib/clusters';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+const seo = {
+  title: `原创技术图示库（${DIAGRAMS.length} 张独立架构 SVG）`,
+  description: '收录 2027机场库 34 张非模板化独立工程矢量原理图，涵盖套餐算价模型、Linux nftables、OpenWrt 拓扑、VLESS Reality/XHTTP、BGP 路由与 AI 开发代理。',
+  path: '/diagrams/',
+  schemas: [
+    buildBreadcrumbSchema([
+      { name: '首页', path: '/' },
+      { name: '图示库', path: '/diagrams/' },
+    ]),
+  ],
+};
+---
+
+<BaseLayout seo={seo}>
+  <div class="jk-sec-head">
+    <h1 class="jk-sec-title">
+      <span class="jk-sec-code">SVG-{DIAGRAMS.length}</span>
+      全站原创工程原理图示库（34 张独立绘制）
+    </h1>
+    <span class="jk-sec-sub">每张图示针对真实协议帧、数据包流向或财务曲线单独绘制，拒绝重复模板</span>
+  </div>
+
+  <div class="jk-panel jk-panel-pad" style="margin-bottom:20px;">
+    <div class="jk-chip-row" id="jkDiagFilters" role="group" aria-label="按知识域筛选图示">
+      <button type="button" class="jk-chip is-active" data-domain="ALL">全部 ({DIAGRAMS.length})</button>
+      {KNOWLEDGE_DOMAINS.map((dom) => (
+        <button type="button" class="jk-chip" data-domain={dom.code}>
+          {dom.code} · {dom.shortName} ({dom.diagramCount})
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div id="jkDiagGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:18px;">
+    {DIAGRAMS.map((d) => (
+      <div class="jk-panel jk-panel-pad" data-diag-domain={d.domainCode}>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span class="jk-sec-code">{d.id}</span>
+          <a href={d.relatedHub} class="jk-pill jk-pill-cobalt">{d.domainCode} 专题</a>
+        </div>
+        <h2 style="margin:6px 0 4px;font-size:1.02rem;color:var(--jk-ink);">{d.title}</h2>
+        <p style="margin:0 0 8px;font-size:0.8rem;color:var(--jk-ink-muted);">{d.subtitle}</p>
+        <DiagramSvg diagramId={d.id} />
+      </div>
+    ))}
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const btns = document.querySelectorAll('#jkDiagFilters [data-domain]');
+    const cards = document.querySelectorAll('#jkDiagGrid [data-diag-domain]');
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const d = btn.getAttribute('data-domain');
+        btns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        cards.forEach((c) => {
+          c.style.display = (d === 'ALL' || c.getAttribute('data-diag-domain') === d) ? 'block' : 'none';
+        });
+      });
+    });
+  })();
+</script>

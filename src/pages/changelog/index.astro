@@ -1,0 +1,35 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+const seo = {
+  title: '数据档案与工程文库变更日志',
+  description: '记录 2027机场库核心 20 家品牌快照锁定、闪跃官方 4 档接入、光速云 AMM 标记及工程文库扩充里程碑。',
+  path: '/changelog/',
+  schemas: [
+    buildBreadcrumbSchema([
+      { name: '首页', path: '/' },
+      { name: '变更日志', path: '/changelog/' },
+    ]),
+  ],
+};
+---
+
+<BaseLayout seo={seo}>
+  <div class="jk-sec-head">
+    <h1 class="jk-sec-title">
+      <span class="jk-sec-code">CHANGELOG</span>
+      档案数据与工程站点更新台账
+    </h1>
+  </div>
+  <div class="jk-panel jk-panel-pad jk-prose">
+    <h2>2026-12-10 · 初始化独立站点与核心数据锁</h2>
+    <ul>
+      <li>建立独立工作区 <code>2027jichangku.homes</code>，部署第四套原创视觉系统（<code>--jk-*</code> 矿石档案库 × 工程数据终端）。</li>
+      <li>只读导入经 SHA-256 核验的 20 家核心品牌、61 款套餐与 20 条正式 AFF 链接（环球梯固定 #1）。</li>
+      <li>锁定闪跃最新官方 4 款套餐及 AFF（<code>https://pps123.flashleapaff.com/#/?code=bXTk7wDp</code>），固定排名调整至第 7 位并同步更新优惠码 <code>shanyue</code>（原 #7–#10 品牌顺延至 #8–#11）。</li>
+      <li>锁定光速云优惠码 <code>AMM</code>（新人注册 8 折）为 <code>recorded_pending_checkout</code> 待结账页实测核销状态。</li>
+      <li>上线主从联动 20 品牌档案浏览器、61 档单 GB 倍率算价台账、5 入口非下拉导航与离线搜索索引。</li>
+    </ul>
+  </div>
+</BaseLayout>

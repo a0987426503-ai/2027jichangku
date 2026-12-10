@@ -1,0 +1,23 @@
+---
+import type { CouponVerificationStatus } from '@/types/core';
+
+interface Props {
+  code: string | null;
+  status: CouponVerificationStatus;
+  benefit?: string | null;
+}
+
+const { code, status, benefit } = Astro.props;
+---
+
+{status === 'recorded_pending_checkout' ? (
+  <span class="jk-pill jk-pill-copper" title={benefit || '已收录待结账页核销'}>
+    优惠码 {code} · 待结账页实测核销{benefit ? `（${benefit}）` : ''}
+  </span>
+) : status === 'snapshot_recorded' ? (
+  <span class="jk-pill jk-pill-cobalt" title={benefit || '历史快照已收录'}>
+    快照码 {code} · 结账页确认实时有效性
+  </span>
+) : (
+  <span class="jk-pill jk-pill-neutral">无公开固定优惠码 · 官网直购</span>
+)}

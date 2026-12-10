@@ -1,0 +1,125 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+const seo = {
+  title: '全站离线检索终端',
+  description: '在本地浏览器即时检索 2027机场库 20 家核心品牌、61 款套餐、250 篇工程文章、34 张 SVG 图示与 560+ 条 FAQ。',
+  path: '/search/',
+  noindex: true,
+  nofollow: false,
+  schemas: [
+    buildBreadcrumbSchema([
+      { name: '首页', path: '/' },
+      { name: '全站检索', path: '/search/' },
+    ]),
+  ],
+};
+---
+
+<BaseLayout seo={seo}>
+  <div class="jk-sec-head">
+    <h1 class="jk-sec-title">
+      <span class="jk-sec-code">SEARCH</span>
+      全站静态离线即时检索引擎
+    </h1>
+    <span class="jk-sec-sub">加载 `/search-index.json`，零后台延迟，支持品牌、优惠码、命令、协议与 FAQ 联合匹配</span>
+  </div>
+
+  <div class="jk-panel jk-panel-pad" style="margin-bottom:18px;">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+      <input
+        type="search"
+        id="jkSearchBox"
+        class="jk-input"
+        style="flex:1;min-width:240px;"
+        placeholder="输入关键词，例如：环球梯 / 闪跃 / AMM / nftables / HomeProxy / Claude / Fake-IP..."
+        aria-label="输入全站搜索关键词"
+      />
+      <select id="jkSearchKind" class="jk-input" style="width:170px;" aria-label="筛选结果类型">
+        <option value="all">全部索引条目</option>
+        <option value="brand">核心机场 (20)</option>
+        <option value="article">技术文章</option>
+        <option value="faq">问答 FAQ</option>
+        <option value="diagram">技术图示 (34)</option>
+      </select>
+    </div>
+    <div id="jkSearchStatus" class="jk-mono" style="font-size:0.8rem;color:var(--jk-ink-muted);">
+      正在加载离线索引...
+    </div>
+  </div>
+
+  <div class="jk-panel" id="jkSearchResults"></div>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const box = document.getElementById('jkSearchBox');
+    const kindSel = document.getElementById('jkSearchKind');
+    const statusEl = document.getElementById('jkSearchStatus');
+    const resEl = document.getElementById('jkSearchResults');
+    let indexData = [];
+
+    const params = new URLSearchParams(window.location.search);
+    const initialQ = params.get('q') || '';
+    if (box && initialQ) box.value = initialQ;
+
+    function runSearch() {
+      const q = (box?.value || '').trim().toLowerCase();
+      const kind = kindSel?.value || 'all';
+      const tokens = q.split(/\s+/).filter(Boolean);
+
+      const matches = indexData.filter((item) => {
+        if (kind !== 'all' && item.kind !== kind) return false;
+        if (!tokens.length) return true;
+        const hay = `${item.title} ${item.keywords} ${item.snippet}`.toLowerCase();
+        return tokens.every((t) => hay.includes(t));
+      });
+
+      const capped = matches.slice(0, 80);
+      if (statusEl) {
+        statusEl.textContent = `索引总计 ${indexData.length} 条 · 命中 ${matches.length} 条${matches.length > 80 ? '（展示前 80 条）' : ''}`;
+      }
+
+      if (!capped.length) {
+        resEl.innerHTML = '<div style="padding:22px;text-align:center;color:var(--jk-ink-muted);">未命中匹配条目，请尝试缩短关键词或更换英文协议名。</div>';
+        return;
+      }
+
+      const kindLabel = {
+        brand: '品牌档案',
+        article: '工程文章',
+        faq: '问答 FAQ',
+        diagram: '技术图示',
+      };
+
+      resEl.innerHTML = capped
+        .map(
+          (item) => `
+          <a href="${item.href}" class="jk-domain-row">
+            <span class="jk-domain-badge">${kindLabel[item.kind] || item.kind}</span>
+            <div>
+              <div style="font-weight:700;color:var(--jk-ink);">${item.title}</div>
+              <div style="font-size:0.8rem;color:var(--jk-ink-muted);margin-top:2px;">${item.snippet}</div>
+            </div>
+            <span class="jk-mono" style="font-size:0.76rem;color:var(--jk-cobalt);">查看 →</span>
+          </a>
+        `
+        )
+        .join('');
+    }
+
+    fetch('/search-index.json')
+      .then((r) => r.json())
+      .then((data) => {
+        indexData = data;
+        runSearch();
+      })
+      .catch(() => {
+        if (statusEl) statusEl.textContent = '索引加载失败，请刷新重试。';
+      });
+
+    box?.addEventListener('input', runSearch);
+    kindSel?.addEventListener('change', runSearch);
+  })();
+</script>

@@ -1,0 +1,158 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DiagramSvg from '@/components/DiagramSvg.astro';
+import { getAllArticles, getRelatedArticles } from '@/lib/articles';
+import { getCoreProviders } from '@/lib/core-guard';
+import { getFaqsForArticle } from '@/lib/faqs';
+import { buildArticleSchema, buildBreadcrumbSchema, buildFaqSchema } from '@/lib/seo';
+
+export function getStaticPaths() {
+  return getAllArticles().map((article) => ({
+    params: { slug: article.slug },
+    props: { article },
+  }));
+}
+
+const { article } = Astro.props;
+const providers = getCoreProviders();
+const relatedBrands = providers.filter((p) => article.relatedBrands.includes(p.id));
+const relatedArticles = getRelatedArticles(article, 6);
+const relatedFaqs = getFaqsForArticle(`/articles/${article.slug}/`, article.domainCode, 4);
+
+const schemas: Record<string, unknown>[] = [
+  buildBreadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '技术文库', path: '/kb/' },
+    { name: article.domainName, path: article.hubPath },
+    { name: article.id, path: `/articles/${article.slug}/` },
+  ]),
+  buildArticleSchema({
+    title: article.title,
+    description: article.summary,
+    path: `/articles/${article.slug}/`,
+    updatedAt: article.updatedAt,
+    keywords: [article.primaryKeyword, article.domainName, article.articleType],
+  }),
+];
+
+if (relatedFaqs.length > 0) {
+  schemas.push(buildFaqSchema(relatedFaqs));
+}
+
+const seo = {
+  title: article.title,
+  description: article.summary,
+  path: `/articles/${article.slug}/`,
+  type: 'article' as const,
+  modifiedTime: article.updatedAt,
+  schemas,
+};
+---
+
+<BaseLayout seo={seo}>
+  <nav aria-label="面包屑导航" style="font-size:0.82rem;color:var(--jk-ink-muted);margin-bottom:12px;">
+    <a href="/">首页</a> / <a href="/kb/">技术文库</a> / <a href={article.hubPath}>{article.domainCode} · {article.domainName}</a> / <strong>{article.id}</strong>
+  </nav>
+
+  <div class="jk-article-shell">
+    <article class="jk-panel jk-panel-pad jk-prose">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
+        <span class="jk-sec-code">{article.id}</span>
+        <span class="jk-pill jk-pill-cobalt">{article.articleType}</span>
+        <span class="jk-pill jk-pill-verdigris">关键词: {article.primaryKeyword}</span>
+        <span class="jk-mono" style="font-size:0.76rem;color:var(--jk-ink-muted);">
+          更新：{article.updatedAt} · 预计 {article.readingMinutes} 分钟
+        </span>
+      </div>
+
+      <h1 style="margin:0 0 10px;font-size:1.55rem;line-height:1.3;color:var(--jk-ink);">{article.title}</h1>
+      <p style="font-size:0.95rem;color:var(--jk-ink-muted);background:var(--jk-surface-alt);padding:12px 14px;border-left:4px solid var(--jk-verdigris);border-radius:var(--jk-radius-xs);">
+        <strong>摘要与搜索意图：</strong>{article.summary}（{article.searchIntent}）
+      </p>
+
+      <DiagramSvg diagramId={article.diagramId} />
+
+      {article.sections.map((sec, idx) => (
+        <section id={`sec-${idx + 1}`}>
+          <h2>{sec.heading}</h2>
+          {sec.paragraphs.map((p) => (
+            <p>{p}</p>
+          ))}
+          {sec.bullets && sec.bullets.length > 0 && (
+            <ul>
+              {sec.bullets.map((b) => (
+                <li>{b}</li>
+              ))}
+            </ul>
+          )}
+          {sec.codeBlock && (
+            <div class="jk-code-block">
+              <div class="jk-code-head">
+                <span>{sec.codeBlock.caption || '配置 / 验证命令示例'}</span>
+                <span>{sec.codeBlock.lang}</span>
+              </div>
+              <pre><code>{sec.codeBlock.code}</code></pre>
+            </div>
+          )}
+        </section>
+      ))}
+
+      <section id="sec-takeaways" style="margin-top:24px;padding:14px 16px;background:var(--jk-cobalt-soft);border:1px solid var(--jk-cobalt-ring);border-radius:var(--jk-radius-sm);">
+        <h2 style="margin:0 0 8px;border:none;padding:0;font-size:1.05rem;color:var(--jk-cobalt-deep);">工程要点核对清单</h2>
+        <ul style="margin:0;">
+          {article.keyTakeaways.map((kt) => (
+            <li>{kt}</li>
+          ))}
+        </ul>
+      </section>
+
+      {relatedFaqs.length > 0 && (
+        <section id="sec-faq" style="margin-top:26px;">
+          <h2>本主题高频问答</h2>
+          {relatedFaqs.map((f) => (
+            <div style="padding:10px 0;border-bottom:1px solid var(--jk-border);">
+              <strong style="display:block;color:var(--jk-ink);">{f.question}</strong>
+              <p style="margin:4px 0 0;font-size:0.88rem;">{f.answer}</p>
+            </div>
+          ))}
+        </section>
+      )}
+    </article>
+
+    <aside style="display:flex;flex-direction:column;gap:14px;">
+      <div class="jk-panel jk-panel-pad">
+        <div class="jk-mono" style="font-size:0.75rem;color:var(--jk-ink-muted);margin-bottom:8px;">文章目录 (TOC)</div>
+        <ul style="margin:0;padding-left:16px;font-size:0.84rem;">
+          {article.sections.map((sec, idx) => (
+            <li style="margin-bottom:5px;"><a href={`#sec-${idx + 1}`}>{sec.heading}</a></li>
+          ))}
+          <li><a href="#sec-takeaways">工程要点核对清单</a></li>
+          {relatedFaqs.length > 0 && <li><a href="#sec-faq">本主题高频问答</a></li>}
+        </ul>
+      </div>
+
+      {relatedBrands.length > 0 && (
+        <div class="jk-panel jk-panel-pad">
+          <div class="jk-mono" style="font-size:0.75rem;color:var(--jk-ink-muted);margin-bottom:8px;">关联核心品牌档案</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            {relatedBrands.map((b) => (
+              <a href={`/vault/${b.id}/`} style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--jk-surface-alt);border:1px solid var(--jk-border);border-radius:var(--jk-radius-xs);color:var(--jk-ink);">
+                <strong>#{b.rankReference} {b.name}</strong>
+                <span class="jk-mono" style="font-size:0.78rem;color:var(--jk-cobalt-deep);">¥{b.minMonthlyPrice}起</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div class="jk-panel jk-panel-pad">
+        <div class="jk-mono" style="font-size:0.75rem;color:var(--jk-ink-muted);margin-bottom:8px;">同域延伸阅读</div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:0.83rem;">
+          {relatedArticles.map((ra) => (
+            <a href={`/articles/${ra.slug}/`}>{ra.id} · {ra.title}</a>
+          ))}
+        </div>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>

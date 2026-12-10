@@ -1,0 +1,278 @@
+---
+import { computePlanMetrics, getAllPlans, getCoreProviders } from '@/lib/core-guard';
+
+const providers = getCoreProviders();
+const allPlans = getAllPlans();
+
+const vaultData = providers.map((p) => {
+  const plans = allPlans
+    .filter((pl) => pl.brandId === p.id)
+    .map((pl) => ({
+      ...pl,
+      m1: computePlanMetrics(pl, 1),
+      m2: computePlanMetrics(pl, 2),
+    }));
+  const hasLifetime = plans.some((pl) => pl.dataPeriod === 'lifetime_quota');
+  const hasAnnualTotal = plans.some((pl) => pl.dataPeriod === 'annual_total');
+  const primary = plans.find((pl) => pl.isPrimaryMonthly) || plans[0];
+  return {
+    ...p,
+    hasLifetime,
+    hasAnnualTotal,
+    primaryUnit1x: primary ? primary.m1.unitPricePerGb : 0,
+    plans,
+  };
+});
+
+const defaultBrand = vaultData[0];
+---
+
+<div class="jk-vault-shell" id="jkVaultExplorer" data-default-id="huanqiuti">
+  <div class="jk-vault-sidebar">
+    <div class="jk-vault-controls">
+      <input
+        type="search"
+        id="jkVaultSearch"
+        class="jk-input"
+        placeholder="筛选品牌 / 协议 / 优惠码 (如 AMM)..."
+        aria-label="筛选 20 家核心机场"
+      />
+      <div class="jk-chip-row" role="group" aria-label="档案库分类过滤">
+        <button type="button" class="jk-chip is-active" data-filter="all">全部 20 家</button>
+        <button type="button" class="jk-chip" data-filter="coupon">含优惠码</button>
+        <button type="button" class="jk-chip" data-filter="lifetime">不限时包</button>
+        <button type="button" class="jk-chip" data-filter="shanyue_top">重点: #1 & 闪跃</button>
+      </div>
+    </div>
+
+    <div class="jk-brand-index-list" id="jkVaultList" role="listbox" aria-label="20 家核心品牌索引">
+      {vaultData.map((b, idx) => (
+        <button
+          type="button"
+          class={`jk-brand-row-btn ${idx === 0 ? 'is-selected' : ''}`}
+          role="option"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-brand-id={b.id}
+          data-search={`${b.name} ${b.id} ${b.protocolsRaw} ${b.lineTypeRaw} ${b.discountCode || ''}`.toLowerCase()}
+          data-has-coupon={b.discountVerificationStatus !== 'no_coupon' ? '1' : '0'}
+          data-has-lifetime={b.hasLifetime ? '1' : '0'}
+          data-highlight={b.id === 'huanqiuti' || b.id === 'shanyue' ? '1' : '0'}
+        >
+          <div style="min-width:0;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="jk-mono" style="font-size:0.75rem;color:var(--jk-cobalt-deep);font-weight:800;">
+                #{String(b.rankReference).padStart(2, '0')}
+              </span>
+              <strong style="font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                {b.name}
+              </strong>
+              {b.id === 'huanqiuti' && <span class="jk-pill jk-pill-verdigris" style="font-size:0.65rem;padding:1px 5px;">固定第一</span>}
+              {b.id === 'shanyue' && <span class="jk-pill jk-pill-cobalt" style="font-size:0.65rem;padding:1px 5px;">官方4档</span>}
+              {b.discountCode === 'AMM' && <span class="jk-pill jk-pill-copper" style="font-size:0.65rem;padding:1px 5px;">AMM</span>}
+            </div>
+            <div class="jk-mono" style="font-size:0.72rem;color:var(--jk-ink-muted);margin-top:2px;">
+              {b.lineTypeRaw} · {b.protocols.join('/')}
+            </div>
+          </div>
+          <div class="jk-mono" style="text-align:right;flex-shrink:0;">
+            <div style="font-size:0.86rem;font-weight:800;color:var(--jk-ink);">¥{b.minMonthlyPrice}起</div>
+            <div style="font-size:0.68rem;color:var(--jk-ink-muted);">约¥{b.primaryUnit1x}/GB</div>
+          </div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="jk-vault-detail" id="jkVaultDetail" aria-live="polite">
+    {defaultBrand && (
+      <div>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--jk-border);">
+          <div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px;">
+              <span class="jk-sec-code" id="jkDetailRank">#01 锁定档案</span>
+              <h3 id="jkDetailName" style="margin:0;font-size:1.35rem;color:var(--jk-ink);">
+                {defaultBrand.name}
+              </h3>
+              <span class="jk-mono" id="jkDetailMeta" style="font-size:0.78rem;color:var(--jk-ink-muted);">
+                ID: {defaultBrand.id} · 成立于 {defaultBrand.launchedYear}
+              </span>
+            </div>
+            <p id="jkDetailSummary" style="margin:0;font-size:0.88rem;color:var(--jk-ink-body);">
+              {defaultBrand.officialProfileSummary}
+            </p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a id="jkDetailArchiveHref" href={`/vault/${defaultBrand.id}/`} class="jk-btn">查看完整档案</a>
+            <a id="jkDetailGoHref" href={`/go/${defaultBrand.id}/`} class="jk-btn jk-btn-primary" rel="nofollow">官网跳转网关 →</a>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 10px;">
+          <div id="jkDetailCoupon" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <span class="jk-pill jk-pill-cobalt">快照码 {defaultBrand.discountCode} · 结账页确认实时有效性</span>
+            <span class="jk-pill jk-pill-verdigris">{defaultBrand.lineTypeRaw} · {defaultBrand.protocolsRaw}</span>
+          </div>
+          <div style="display:inline-flex;align-items:center;gap:6px;background:var(--jk-surface-tint);padding:4px 8px;border-radius:var(--jk-radius-xs);">
+            <span style="font-size:0.76rem;font-weight:700;color:var(--jk-ink-muted);">倍率算价:</span>
+            <button type="button" class="jk-chip is-active" data-mult="1">1× 标准</button>
+            <button type="button" class="jk-chip" data-mult="2">2× 专线折算</button>
+          </div>
+        </div>
+
+        <div id="jkDetailPlans" class="jk-plan-ledger-list">
+          {defaultBrand.plans.map((pl) => (
+            <div class="jk-plan-ledger-row">
+              <div>
+                <strong style="font-size:0.9rem;color:var(--jk-ink);">{pl.name}</strong>
+                <div style="font-size:0.76rem;color:var(--jk-ink-muted);">
+                  {pl.dataPeriod === 'annual_total'
+                    ? '整年一次性总量（非每月重置）'
+                    : pl.dataPeriod === 'lifetime_quota'
+                      ? '一次性不限时流量包'
+                      : '按月重置配额'}
+                  {pl.note ? ` · ${pl.note}` : ''}
+                </div>
+              </div>
+              <div class="jk-mono" style="font-weight:800;color:var(--jk-ink);">¥{pl.price}</div>
+              <div class="jk-mono" style="font-size:0.82rem;color:var(--jk-ink-body);">{pl.dataGb} GB</div>
+              <div class="jk-mono" style="font-size:0.82rem;font-weight:700;color:var(--jk-verdigris-deep);text-align:right;">
+                ¥{pl.m1.unitPricePerGb}/GB
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div id="jkDetailSpecsFooter" style="margin-top:12px;padding:10px 12px;background:var(--jk-surface-alt);border:1px solid var(--jk-border);border-radius:var(--jk-radius-xs);font-size:0.78rem;color:var(--jk-ink-muted);display:flex;flex-wrap:wrap;gap:14px;">
+          <span>客户端兼容：{defaultBrand.clientSupport}</span>
+          <span>并发规则：{defaultBrand.deviceLimitType}</span>
+          <span>数据更新：{defaultBrand.dataUpdatedAt}</span>
+        </div>
+      </div>
+    )}
+  </div>
+</div>
+
+<script is:inline define:vars={{ vaultData }}>
+  (() => {
+    const root = document.getElementById('jkVaultExplorer');
+    if (!root) return;
+    const searchEl = document.getElementById('jkVaultSearch');
+    const filterBtns = root.querySelectorAll('[data-filter]');
+    const multBtns = root.querySelectorAll('[data-mult]');
+    const listBtns = root.querySelectorAll('.jk-brand-row-btn');
+
+    let activeFilter = 'all';
+    let activeMult = 1;
+    let activeId = 'huanqiuti';
+
+    function renderDetail(id) {
+      const brand = vaultData.find((x) => x.id === id);
+      if (!brand) return;
+      activeId = id;
+
+      listBtns.forEach((b) => {
+        const sel = b.getAttribute('data-brand-id') === id;
+        b.classList.toggle('is-selected', sel);
+        b.setAttribute('aria-selected', String(sel));
+      });
+
+      document.getElementById('jkDetailRank').textContent = `#${String(brand.rankReference).padStart(2, '0')} 锁定档案`;
+      document.getElementById('jkDetailName').textContent = brand.name;
+      document.getElementById('jkDetailMeta').textContent = `ID: ${brand.id} · 成立于 ${brand.launchedYear}`;
+      document.getElementById('jkDetailSummary').textContent = brand.officialProfileSummary;
+      document.getElementById('jkDetailArchiveHref').setAttribute('href', `/vault/${brand.id}/`);
+      document.getElementById('jkDetailGoHref').setAttribute('href', `/go/${brand.id}/`);
+
+      const couponEl = document.getElementById('jkDetailCoupon');
+      let couponHtml = '';
+      if (brand.discountVerificationStatus === 'recorded_pending_checkout') {
+        couponHtml += `<span class="jk-pill jk-pill-copper">优惠码 ${brand.discountCode} · 待结账页实测核销（${brand.discountBenefit || '新人8折'}）</span>`;
+      } else if (brand.discountVerificationStatus === 'snapshot_recorded') {
+        couponHtml += `<span class="jk-pill jk-pill-cobalt">快照码 ${brand.discountCode} · 结账页确认实时有效性</span>`;
+      } else {
+        couponHtml += `<span class="jk-pill jk-pill-neutral">无公开固定优惠码 · 官网直购</span>`;
+      }
+      couponHtml += `<span class="jk-pill jk-pill-verdigris">${brand.lineTypeRaw} · ${brand.protocolsRaw}</span>`;
+      couponEl.innerHTML = couponHtml;
+
+      const plansEl = document.getElementById('jkDetailPlans');
+      plansEl.innerHTML = brand.plans
+        .map((pl) => {
+          const metrics = activeMult === 2 ? pl.m2 : pl.m1;
+          const periodLabel =
+            pl.dataPeriod === 'annual_total'
+              ? '<span style="color:var(--jk-copper-deep);font-weight:700;">整年一次性总量（非每月重置，折合 ' + metrics.monthlyEffectiveGb + ' GB/月）</span>'
+              : pl.dataPeriod === 'lifetime_quota'
+                ? '一次性不限时流量包'
+                : '按月重置配额';
+          const noteStr = pl.note ? ` · ${pl.note}` : '';
+          return `
+            <div class="jk-plan-ledger-row">
+              <div>
+                <strong style="font-size:0.9rem;color:var(--jk-ink);">${pl.name}</strong>
+                <div style="font-size:0.76rem;color:var(--jk-ink-muted);">${periodLabel}${noteStr}</div>
+              </div>
+              <div class="jk-mono" style="font-weight:800;color:var(--jk-ink);">¥${pl.price}</div>
+              <div class="jk-mono" style="font-size:0.82rem;color:var(--jk-ink-body);">${pl.dataGb} GB</div>
+              <div class="jk-mono" style="font-size:0.82rem;font-weight:700;color:var(--jk-verdigris-deep);text-align:right;">
+                ¥${metrics.unitPricePerGb}/GB
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      document.getElementById('jkDetailSpecsFooter').innerHTML = `
+        <span>客户端兼容：${brand.clientSupport}</span>
+        <span>并发规则：${brand.deviceLimitType}</span>
+        <span>数据更新：${brand.dataUpdatedAt}</span>
+      `;
+    }
+
+    function applyFilter() {
+      const q = (searchEl?.value || '').trim().toLowerCase();
+      let firstVisible = null;
+      listBtns.forEach((btn) => {
+        const hay = btn.getAttribute('data-search') || '';
+        const matchQ = !q || hay.includes(q);
+        let matchF = true;
+        if (activeFilter === 'coupon') matchF = btn.getAttribute('data-has-coupon') === '1';
+        if (activeFilter === 'lifetime') matchF = btn.getAttribute('data-has-lifetime') === '1';
+        if (activeFilter === 'shanyue_top') matchF = btn.getAttribute('data-highlight') === '1';
+        const show = matchQ && matchF;
+        btn.style.display = show ? 'flex' : 'none';
+        if (show && !firstVisible) firstVisible = btn.getAttribute('data-brand-id');
+      });
+      if (firstVisible) {
+        const currentBtn = root.querySelector(`[data-brand-id="${activeId}"]`);
+        if (currentBtn && currentBtn.style.display === 'none') {
+          renderDetail(firstVisible);
+        }
+      }
+    }
+
+    listBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        renderDetail(btn.getAttribute('data-brand-id'));
+      });
+    });
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.getAttribute('data-filter') || 'all';
+        filterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        applyFilter();
+      });
+    });
+
+    multBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeMult = Number(btn.getAttribute('data-mult')) || 1;
+        multBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        renderDetail(activeId);
+      });
+    });
+
+    searchEl?.addEventListener('input', applyFilter);
+  })();
+</script>
