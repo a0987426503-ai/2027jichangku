@@ -1,4 +1,4 @@
-name: Build, Deploy & Notify IndexNow
+name: Build & Verify Static Site
 
 on:
   push:
@@ -7,11 +7,10 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-and-publish:
+  build-and-verify:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      deployments: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,8 +25,6 @@ jobs:
         run: npm ci
 
       - name: Run verification & build static site
-        env:
-          CI: 'false'
         run: |
           npm run verify:data
           npm run verify:diagrams
@@ -48,10 +45,3 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=2027jichangku-homes
-
-      - name: Submit sitemap URLs to IndexNow API
-        if: success()
-        env:
-          SITE_ORIGIN: https://2027jichangku.homes
-          INDEXNOW_KEY: fe78334c8164c6fb198abb3fa76fbfe2
-        run: node scripts/indexnow-submit.mjs

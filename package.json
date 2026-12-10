@@ -8,8 +8,6 @@
     "dev": "astro dev",
     "prebuild": "node scripts/verify-core-data.mjs",
     "build": "astro build",
-    "postbuild": "node scripts/indexnow-submit.mjs --if-ci",
-    "build:publish": "npm run build && npm run indexnow:submit",
     "preview": "astro preview",
     "astro": "astro",
     "typecheck": "astro check && tsc --noEmit",

@@ -28,7 +28,6 @@ function collectSitemapUrls() {
     }
   };
 
-  // Support Astro sitemap-index.xml + child sitemaps (sitemap-0.xml...) as well as flat sitemap.xml
   const xmlFiles = [];
   const flatSitemap = path.join(DIST, 'sitemap.xml');
   if (fs.existsSync(flatSitemap)) xmlFiles.push(flatSitemap);
@@ -63,6 +62,67 @@ function collectSitemapUrls() {
   return urls;
 }
 
+async function checkPublicDns(host) {
+  const types = ['A', 'AAAA', 'CNAME'];
+  const answers = [];
+  for (const t of types) {
+    try {
+      const res = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(host)}&type=${t}`, {
+        signal: AbortSignal.timeout(6000),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.Answer)) {
+          answers.push(...data.Answer.map((a) => `${t}:${a.data}`));
+        }
+      }
+    } catch {}
+  }
+  return answers;
+}
+
+async function verifyLiveKey(host, key) {
+  const keyLocation = `${SITE}/${key}.txt`;
+  const dnsAnswers = await checkPublicDns(host);
+  if (dnsAnswers.length === 0) {
+    return {
+      ok: false,
+      category: 'DNS_NOT_CONFIGURED',
+      reason: `Authoritative public DNS for ${host} returned 0 A/AAAA/CNAME records (NODATA/NXDOMAIN). Bind Cloudflare Pages custom domain & DNS before submitting.`,
+      dnsAnswers,
+    };
+  }
+
+  try {
+    const res = await fetch(keyLocation, { signal: AbortSignal.timeout(8000) });
+    const body = (await res.text()).trim();
+    if (res.status !== 200) {
+      return {
+        ok: false,
+        category: 'KEY_FILE_HTTP_ERROR',
+        reason: `Live key check ${keyLocation} returned HTTP ${res.status} (expected 200). Ensure Cloudflare Pages deployed latest dist/.`,
+        dnsAnswers,
+      };
+    }
+    if (body !== key) {
+      return {
+        ok: false,
+        category: 'KEY_BODY_MISMATCH',
+        reason: `Live key body mismatch at ${keyLocation}: expected "${key}", got "${body.slice(0, 80)}".`,
+        dnsAnswers,
+      };
+    }
+    return { ok: true, category: 'READY', dnsAnswers, keyLocation };
+  } catch (err) {
+    return {
+      ok: false,
+      category: 'LIVE_TLS_OR_ORIGIN_UNREACHABLE',
+      reason: `Live HTTPS check failed for ${keyLocation}: ${err?.cause?.code || err?.message || err}`,
+      dnsAnswers,
+    };
+  }
+}
+
 async function submitBatch(host, key, urlList) {
   const payload = {
     host,
@@ -91,6 +151,9 @@ async function main() {
   }
 
   const key = resolveKey();
+  if (!/^[0-9a-f]{32}$/i.test(key)) {
+    throw new Error(`Invalid IndexNow key "${key}": standard 32-char hexadecimal key required.`);
+  }
   const keyFile = path.join(DIST, `${key}.txt`);
   if (!fs.existsSync(keyFile)) {
     throw new Error(`IndexNow verification file missing in dist/: ${key}.txt`);
@@ -99,7 +162,6 @@ async function main() {
   const host = new URL(SITE).host;
   const urlArgIdx = args.indexOf('--url');
   const urls = urlArgIdx !== -1 && args[urlArgIdx + 1] ? [args[urlArgIdx + 1]] : collectSitemapUrls();
-
   if (urls.length === 0) {
     throw new Error('No URLs discovered from dist sitemap files.');
   }
@@ -107,6 +169,18 @@ async function main() {
   if (args.includes('--dry-run')) {
     console.log(`IndexNow dry-run: ${urls.length} URLs ready for ${host} (key=${key}, keyLocation=${SITE}/${key}.txt).`);
     return;
+  }
+
+  // Pre-flight check: NEVER spam 289 URLs if DNS / live key file is not yet reachable & verified
+  if (!args.includes('--skip-preflight')) {
+    const preflight = await verifyLiveKey(host, key);
+    if (!preflight.ok) {
+      console.error(`IndexNow PREFLIGHT BLOCKED [${preflight.category}]: ${preflight.reason}`);
+      console.error(`Batch submission of ${urls.length} URLs was aborted to prevent HTTP 403 SiteVerificationNotCompleted.`);
+      process.exitCode = 1;
+      return;
+    }
+    console.log(`IndexNow preflight OK: ${preflight.keyLocation} returned HTTP 200 (DNS=${preflight.dnsAnswers.join(',')}).`);
   }
 
   const BATCH_SIZE = 10000;
@@ -118,11 +192,7 @@ async function main() {
         (result.body ? ` | ${result.body}` : '')
     );
     if (result.status !== 200 && result.status !== 202) {
-      if (args.includes('--allow-pending-host')) {
-        console.warn('Warning: Non-200/202 status received (host/key file must be publicly reachable on live domain).');
-      } else {
-        process.exitCode = 1;
-      }
+      process.exitCode = 1;
     }
   }
 }
